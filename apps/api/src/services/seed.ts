@@ -44,24 +44,30 @@ export async function seedUser(db: AppDb, userId: string, da = false): Promise<s
   const habits = await db
     .insert(t.habits)
     .values(
-      // Kristian's own demo habits (30 Nov 2026), the same in both languages: they are a user's words.
+      // Neutral on purpose (no health, no real people's names): App Review and friends see them.
       [
         [
-          'Ingen mobil i soveværelset',
-          'Når jeg går i seng, så ligger mobilen i stuen',
-          'bed.double.fill',
+          da ? 'Læs ti sider' : 'Read ten pages',
+          da
+            ? 'Når jeg har lavet aftente, så læser jeg'
+            : 'When I have made evening tea, I will read',
+          'book.fill',
           'indigo',
         ],
         [
-          "Følg Nina's og Kirstines sportsprogram",
-          'Når jeg er kommet hjem, så følger jeg programmet',
-          'star.fill',
+          da ? 'Vand planterne' : 'Water the plants',
+          da
+            ? 'Når jeg har drukket morgenkaffe, så vander jeg planterne'
+            : 'When I have had morning coffee, I will water the plants',
+          'leaf.fill',
           'moss',
         ],
         [
-          'Sæt træninger op med Mikkel/Søren',
-          'Når jeg har spist frokost, så skriver jeg til dem',
-          'envelope.fill',
+          da ? 'Skriv tre linjer' : 'Write three lines',
+          da
+            ? 'Når jeg har ryddet bordet, så skriver jeg tre linjer'
+            : 'When I have cleared the table, I will write three lines',
+          'pencil',
           'coral',
         ],
       ].map(([name, cue, icon, color], i) => ({

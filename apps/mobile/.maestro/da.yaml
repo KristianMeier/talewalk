@@ -38,11 +38,11 @@ appId: app.talewalk
     optional: true
 - extendedWaitUntil:
     visible:
-      id: habit-Ingen mobil i soveværelset
+      id: habit-Vand planterne
     timeout: 30000
 - takeScreenshot: out/da-02-today
 - tapOn:
-    id: habit-Ingen mobil i soveværelset
+    id: habit-Vand planterne
 - waitForAnimationToEnd
 - takeScreenshot: out/da-03-checked
 - runFlow:

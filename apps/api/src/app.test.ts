@@ -153,7 +153,7 @@ describe('demo / demo', () => {
     };
     const [a, b] = [await start(), await start()];
     const game = (await a.get('/api/game')).body as GameResponse;
-    expect([game.state.mapStage, game.habits[0]?.name]).toEqual([20, 'Ingen mobil i soveværelset']);
+    expect([game.state.mapStage, game.habits[0]?.name]).toEqual([20, 'Læs ti sider']);
     expect((await a.get('/api/profile')).body.user).toMatchObject({ isGuest: true, email: null });
     expect((await a.get('/api/chapters')).body.chapters).toHaveLength(3);
     await request(app).delete('/api/me').set('Cookie', a.cookie).expect(204);

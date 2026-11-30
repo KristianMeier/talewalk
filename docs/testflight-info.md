@@ -94,7 +94,7 @@ Det er fint at gemme oplysningerne nu. Men inviter ikke eksterne testere (det ud
 
 - [ ] Build 3 eller nyere er valgt, og stemmen virker på din telefon. I build 2 virker den ikke.
 - [ ] Resend virker. Ellers sender "Forgot password?" ingen mail, og det er en blindgyde.
-- [ ] Demo-vanerne om sport og træning og de rigtige navne er skiftet ud. Review-noten siger "no health features".
+- [x] Demo-vanerne er neutrale (læs ti sider, vand planterne, skriv tre linjer).
 - [ ] De ti punkter i SPEC afsnit 0 er prøvet på telefonen.
 
 Intern test (dig selv i "Team (Expo)") kræver intet af det her.
