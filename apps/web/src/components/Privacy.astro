@@ -1,14 +1,16 @@
 ---
 import { type Locale, texts } from '@talewalk/shared';
+import { publicText } from '../copy';
 import Page from '../layouts/Page.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const p = texts[locale].privacy;
+const contact = texts[locale].common.contact;
 ---
 <Page locale={locale} path="/privacy" title={`${p.title} – Talewalk`}>
   <article class="prose">
     <h1>{p.title}</h1>
     <p class="muted">{p.updated}</p>
-    {p.sections.map(([title, text]) => <><h2>{title}</h2><p>{text}</p></>)}
+    {p.sections.map(([title, text]) => <><h2>{title}</h2><p>{publicText(text, contact)}</p></>)}
   </article>
 </Page>

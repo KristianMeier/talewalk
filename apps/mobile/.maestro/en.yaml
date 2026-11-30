@@ -100,6 +100,11 @@ appId: app.talewalk
 - scrollUntilVisible:
     element:
       id: sign-out
+    centerElement: true
+- swipe:
+    start: 50%, 60%
+    end: 50%, 20%
+- waitForAnimationToEnd
 - takeScreenshot: out/en-11-settings
 - tapOn:
     id: sign-out
