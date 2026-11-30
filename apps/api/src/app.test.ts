@@ -356,15 +356,12 @@ describe('logs', () => {
         ),
     );
     for (const path of ['/sign-in/email', '/sign-up/email', '/email-otp/request-password-reset']) {
-      const res = await request(broken.app)
-        .post(`/api/auth${path}`)
-        .set('Origin', ORIGIN)
-        .send({
-          email: 'private.person@example.com',
-          name: 'Private',
-          password: PASSWORD,
-          ageConfirmed: true,
-        });
+      const res = await request(broken.app).post(`/api/auth${path}`).set('Origin', ORIGIN).send({
+        email: 'private.person@example.com',
+        name: 'Private',
+        password: PASSWORD,
+        ageConfirmed: true,
+      });
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(JSON.stringify(res.body)).not.toContain('private.person');
     }

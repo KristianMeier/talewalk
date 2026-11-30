@@ -24,7 +24,7 @@ import {
 import { AppState, Appearance } from 'react-native';
 import { type Api, ApiError, type Capture, createApi, type SocialToken } from '@/lib/api';
 import { API_URL } from '@/lib/config';
-import { enqueue, flush, type Queue, sameCheckin, withQueue } from '@/lib/queue';
+import { enqueue, flush, type Queue, sameCheckin, singleFlight, withQueue } from '@/lib/queue';
 import { removeExport } from '@/lib/export-file';
 import { syncReminders } from '@/lib/reminders';
 import { pendingStore, readJson, removeJson, sessionStore, writeJson } from '@/lib/storage';
@@ -75,7 +75,6 @@ function useAppState() {
   /** The account a guest is moving to (also in the Keychain while the move is in doubt). */
   const account = useRef<string | null>(null);
   const queueRef = useRef<Queue>([]);
-  const flushing = useRef<Promise<void> | null>(null);
   const chapterDay = useRef('');
   const level = useRef<number | null>(null);
 
@@ -141,28 +140,26 @@ function useAppState() {
   }, []);
 
   /** Sends what is waiting. Parallel calls share one run. */
-  const flushQueue = useCallback((): Promise<void> => {
-    flushing.current ??= (async () => {
-      try {
-        while (queueRef.current.length) {
-          const sent = queueRef.current;
-          const r = await flush(sent, api.checkIn);
-          // Something may have been added (or undone) meanwhile.
-          const left = queueRef.current.filter(
-            (x) => r.queue.some((y) => sameCheckin(y, x)) || !sent.some((y) => sameCheckin(y, x)),
-          );
-          if (r.game) takeGame(r.game);
-          setQueue(left);
-          if (r.rejected) setRejected(true);
-          setOffline(r.queue.length > 0);
-          if (r.queue.length) break;
-        }
-      } finally {
-        flushing.current = null;
-      }
-    })();
-    return flushing.current;
+  const sendQueue = useCallback(async () => {
+    while (queueRef.current.length) {
+      const sent = queueRef.current;
+      const mine = generation.current;
+      const r = await flush(sent, api.checkIn);
+      // Signed out or switched account meanwhile: the queue now belongs to someone else.
+      if (mine !== generation.current) return;
+      // Something may have been added (or undone) meanwhile.
+      const left = queueRef.current.filter(
+        (x) => r.queue.some((y) => sameCheckin(y, x)) || !sent.some((y) => sameCheckin(y, x)),
+      );
+      if (r.game) takeGame(r.game);
+      setQueue(left);
+      if (r.rejected) setRejected(true);
+      setOffline(r.queue.length > 0);
+      if (r.queue.length) return;
+    }
   }, [api, setQueue, takeGame]);
+  const sender = useMemo(() => singleFlight(sendQueue), [sendQueue]);
+  const flushQueue = sender.run;
 
   const loadChapters = useCallback(
     async (date: string) => {
@@ -293,7 +290,7 @@ function useAppState() {
   /** Something still in the queue is just taken out again; everything else needs the server. */
   const undo = useCallback(
     async (habitId: string, localDate: string) => {
-      await flushing.current;
+      await sender.settled();
       if (queueRef.current.some((x) => sameCheckin(x, { habitId, localDate }))) {
         setQueue(queueRef.current.filter((x) => !sameCheckin(x, { habitId, localDate })));
         return;
@@ -305,7 +302,7 @@ function useAppState() {
         ?.checkins.find((c) => c.habitId === habitId)?.id;
       takeGame(id ? await api.undo(id) : fresh, false);
     },
-    [api, setQueue, takeGame],
+    [api, sender, setQueue, takeGame],
   );
 
   const saveProfile = useCallback(

@@ -1,6 +1,6 @@
 import type { GameResponse } from '@talewalk/shared';
 import { ApiError } from './api';
-import { enqueue, flush, rollForward, withQueue } from './queue';
+import { enqueue, flush, rollForward, singleFlight, withQueue } from './queue';
 
 const item = (habitId: string, localDate = '2026-11-30') => ({
   habitId,
@@ -72,4 +72,20 @@ test('stops at the first lost connection and keeps the rest in order', async () 
   const send = jest.fn().mockResolvedValueOnce(game).mockRejectedValue(new ApiError(0, 'NETWORK'));
   const r = await flush([item('a'), item('b'), item('c')], send);
   expect(r.queue.map((x) => x.habitId)).toEqual(['b', 'c']);
+});
+
+test('a run with nothing to do does not block the next one', async () => {
+  const fn = jest.fn(async () => undefined);
+  const flight = singleFlight(fn);
+  await flight.run();
+  await Promise.all([flight.run(), flight.run()]);
+  expect(fn).toHaveBeenCalledTimes(2);
+});
+
+test('a failed run does not block the next one', async () => {
+  const fn = jest.fn().mockRejectedValueOnce(new Error('x')).mockResolvedValue(undefined);
+  const flight = singleFlight(fn);
+  await expect(flight.run()).rejects.toThrow('x');
+  await flight.run();
+  expect(fn).toHaveBeenCalledTimes(2);
 });

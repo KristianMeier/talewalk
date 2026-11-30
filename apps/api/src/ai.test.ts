@@ -229,17 +229,15 @@ describe('weekly chapter', () => {
     const { agent, userId, id } = await lastWeek({});
     const sunday = addDays(monday, -1);
     await db.insert(t.dayPlans).values({ userId, localDate: sunday, habitIds: [{ id }] });
-    await db
-      .insert(t.chapters)
-      .values({
-        userId,
-        seasonNumber: 1,
-        weekNumber: 1,
-        title: 'Quiet',
-        body: 'x',
-        cliffhanger: 'y',
-        source: 'template',
-      });
+    await db.insert(t.chapters).values({
+      userId,
+      seasonNumber: 1,
+      weekNumber: 1,
+      title: 'Quiet',
+      body: 'x',
+      cliffhanger: 'y',
+      source: 'template',
+    });
     expect(
       (await current(agent).expect(200)).body.chapters.map(
         (c: { weekNumber: number }) => c.weekNumber,

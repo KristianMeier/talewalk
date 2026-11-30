@@ -62,3 +62,25 @@ export async function flush(
   }
   return { queue, game, rejected };
 }
+
+/**
+ * Parallel calls share one run. The run starts in a later tick: an async function that finishes at
+ * once would otherwise clear the marker before it is set, and nothing would ever run again.
+ */
+export function singleFlight(fn: () => Promise<void>): {
+  run: () => Promise<void>;
+  settled: () => Promise<void>;
+} {
+  let current: Promise<void> | null = null;
+  return {
+    run() {
+      current ??= Promise.resolve()
+        .then(fn)
+        .finally(() => {
+          current = null;
+        });
+      return current;
+    },
+    settled: () => current ?? Promise.resolve(),
+  };
+}
