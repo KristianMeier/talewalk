@@ -32,6 +32,10 @@ appId: app.talewalk
 - pressKey: Enter
 - tapOn:
     id: submit
+    optional: true
+- tapOn:
+    text: 'Not Now|Ikke nu'
+    optional: true
 - extendedWaitUntil:
     visible:
       id: habit-Vand planterne

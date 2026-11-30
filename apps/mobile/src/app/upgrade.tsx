@@ -63,7 +63,7 @@ export default function Upgrade() {
             label={t.welcome.email}
             kind="tinted"
             busy={busy}
-            onPress={() => router.push('/email?upgrade=1')}
+            onPress={() => router.push('/upgrade-email')}
           />
         </>
       )}

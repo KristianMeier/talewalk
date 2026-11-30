@@ -97,6 +97,7 @@ function Navigator() {
       <Stack.Screen name="index" options={{ animation: 'none' }} />
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="welcome" />
+        <Stack.Screen name="email" options={sheet(t.welcome.email)} />
       </Stack.Protected>
       <Stack.Protected guard={status === 'age'}>
         <Stack.Screen name="age" />
@@ -108,6 +109,7 @@ function Navigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="habit" options={sheet(t.habit.newTitle)} />
         <Stack.Screen name="voice" options={sheet(t.voice.title)} />
+        <Stack.Screen name="upgrade-email" options={sheet(t.upgrade.title)} />
         <Stack.Screen name="upgrade" options={sheet(t.upgrade.title)} />
         <Stack.Screen name="companion" options={sheet(t.settings.companion)} />
       </Stack.Protected>
@@ -116,7 +118,6 @@ function Navigator() {
         <Stack.Screen name="consent" options={sheet('')} />
       </Stack.Protected>
       <Stack.Protected guard={status === 'ready' || status === 'signedOut'}>
-        <Stack.Screen name="email" options={sheet(t.welcome.email)} />
         <Stack.Screen name="forgot" options={sheet(t.auth.reset)} />
       </Stack.Protected>
       <Stack.Screen name="privacy" options={sheet(t.privacy.title)} />
