@@ -440,7 +440,7 @@ export const en = {
     sections: [
       [
         'Who is responsible',
-        'Talewalk is made by a private developer in Denmark. Write to kristiankassoemeier@gmail.com about anything on this page.',
+        'The data controller is Kristian Meier, a private developer in Denmark. Write to kristiankassoemeier@gmail.com about anything on this page.',
       ],
       [
         'What is saved',

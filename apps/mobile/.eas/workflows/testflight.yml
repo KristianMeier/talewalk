@@ -10,7 +10,7 @@ jobs:
     type: build
     params:
       platform: ios
-      profile: production
+      profile: testflight
 
   submit_ios:
     name: Send it to TestFlight

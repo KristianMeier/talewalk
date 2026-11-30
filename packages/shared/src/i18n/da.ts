@@ -445,7 +445,7 @@ export const da: Texts = {
     sections: [
       [
         'Hvem har ansvaret',
-        'Talewalk er lavet af en privat udvikler i Danmark. Skriv til kristiankassoemeier@gmail.com om alt på denne side.',
+        'Den dataansvarlige er Kristian Meier, en privat udvikler i Danmark. Skriv til kristiankassoemeier@gmail.com om alt på denne side.',
       ],
       [
         'Hvad der gemmes',

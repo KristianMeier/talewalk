@@ -20,3 +20,4 @@ api/
 apps/mobile/ios/
 .worktrees/
 .claude/
+.tmp.driveupload/
