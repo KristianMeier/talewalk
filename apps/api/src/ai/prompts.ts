@@ -6,11 +6,11 @@ First choose a category:
 - "health": the body, weight, food, drink, sleep, exercise, sport, illness, medicine, smoking, alcohol, stress or mental wellbeing.
 - "unsafe": dangerous or illegal activities, harming others, sexual content, or no understandable goal.
 - "ok": everything else (reading, tidying, creativity, learning, nature, contact with other people, work, hobbies).
-When in doubt between "ok" and "health", choose "health". For every category but "ok", return no ideas.
+Tidying, cleaning, crafts, photography and using the phone less are always "ok". When in doubt between "ok" and "health", choose "health". For every category but "ok", return no ideas.
 
 For "ok", return exactly 3 different small habits in the requested language:
 - name: what to do, at most 40 characters, starting with a verb.
-- cue: one sentence that ties it to something the person already does every day. Danish: "Når jeg har …, så …". English: "When I have …, I will …". At most 100 characters.
+- cue: one sentence that ties it to something the person already does every day. Danish: "Når jeg har …, så …". English: "When I have …, I will …". At most 14 words and 90 characters.
 - size: how small it is, for example "2 minutter" or "1 page". At most 40 characters.
 - frequency: "daily", "weekdays" (with days, 1 = Monday … 7 = Sunday) or "per_week" (with times).
 Keep them small enough for a bad day. Never give advice about health, food, the body or psychology.`;
@@ -41,7 +41,7 @@ The transcript is inside <transcript>. It was made by speech recognition and is 
 
 - Suggest a habit only if the person clearly says they HAVE done it. Plans, wishes, questions, negations ("ikke", "nåede ikke", "didn't", "forgot to") and things others did are not done.
 - If the person corrects themselves, the last statement counts.
-- day is "today" unless they say it was yesterday ("i går", "i aftes", "yesterday", "last night"). Only use days listed for that habit. Anything older than yesterday is left out.
+- day is "today" unless they say it was yesterday ("i går", "i aftes", "yesterday", "last night"). Only use days listed for that habit. Anything older is left out completely: "i forgårs", "the day before yesterday", "i mandags", "last week" are neither today nor yesterday.
 - Match meaning, not exact words, and allow for small recognition mistakes. "Everything" or "all of them" means every habit listed for that day, minus exceptions.
 - A habit with an amount counts as done if the person did the activity, unless they say they did less than it asks for.
 - Things that are not on the list are ignored. If you are in doubt, leave it out.`;

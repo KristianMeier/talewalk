@@ -1,0 +1,52 @@
+[
+  {
+    "index": 0,
+    "locale": "da",
+    "text": "Jeg vandede planterne og læste ti sider"
+  },
+  {
+    "index": 5,
+    "locale": "da",
+    "text": "Jeg læste ikke i dag"
+  },
+  {
+    "index": 6,
+    "locale": "da",
+    "text": "Jeg vandede planterne, men nåede ikke at læse"
+  },
+  {
+    "index": 7,
+    "locale": "da",
+    "text": "Jeg læste ti sider i går"
+  },
+  {
+    "index": 15,
+    "locale": "da",
+    "text": "Jeg nåede kun at ringe til mor"
+  },
+  {
+    "index": 21,
+    "locale": "en",
+    "text": "I watered the plants and read ten pages"
+  },
+  {
+    "index": 25,
+    "locale": "en",
+    "text": "I didn't read today"
+  },
+  {
+    "index": 26,
+    "locale": "en",
+    "text": "I practised guitar but forgot to water the plants"
+  },
+  {
+    "index": 27,
+    "locale": "en",
+    "text": "Yesterday I called my mum"
+  },
+  {
+    "index": 34,
+    "locale": "en",
+    "text": "Neither the plants nor the desk today, but I did read my ten pages"
+  }
+]

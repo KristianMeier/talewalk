@@ -43,7 +43,7 @@ export const ScheduleSchema = z.discriminatedUnion('type', [
 ]);
 
 export const HABIT_NAME_MAX = 40;
-export const CUE_MAX = 100;
+export const CUE_MAX = 140;
 
 export const HabitInput = z.object({
   name: required(HABIT_NAME_MAX),

@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p api/tsconfig.json",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p api/tsconfig.json && tsc -p evals/tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -24,6 +24,7 @@
     "evals": "tsx --conditions=@talewalk/source --env-file-if-exists=.env evals/run.ts"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.0.0",
     "eslint": "^10.0.0",
