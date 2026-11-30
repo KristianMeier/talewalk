@@ -19,3 +19,7 @@ coverage/
 public/
 expo-env.d.ts
 .astro/
+
+.vercel
+.env*
+!.env.example
