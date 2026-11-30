@@ -175,14 +175,12 @@ describe('weekly chapter', () => {
         .insert(t.dayPlans)
         .values({ userId: u.userId, localDate: addDays(monday, i), habitIds: [{ id }] });
     for (let i = 0; i < 3; i++)
-      await db
-        .insert(t.checkins)
-        .values({
-          userId: u.userId,
-          habitId: id,
-          localDate: addDays(monday, i),
-          checkedAt: new Date(`${addDays(monday, i)}T12:00:00Z`),
-        });
+      await db.insert(t.checkins).values({
+        userId: u.userId,
+        habitId: id,
+        localDate: addDays(monday, i),
+        checkedAt: new Date(`${addDays(monday, i)}T12:00:00Z`),
+      });
     return { ...u, id };
   }
   const current = (agent: Agent) => agent.post('/api/chapters/current').send({});
