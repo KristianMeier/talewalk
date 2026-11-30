@@ -5,4 +5,10 @@ import { copyFileSync } from 'node:fs';
 copyFileSync('vercel.json', 'dist/vercel.json');
 const run = (cmd) => execSync(cmd, { cwd: 'dist', stdio: 'inherit' });
 run('vercel.cmd link --yes --project talewalk-web');
+// Linking connects the GitHub repo, and a push would then deploy the repo root over the site.
+try {
+  run('vercel.cmd git disconnect --yes');
+} catch {
+  // Not connected.
+}
 run('vercel.cmd deploy --prod --yes');

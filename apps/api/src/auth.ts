@@ -61,7 +61,7 @@ export function createAuth(db: AppDb, options: AuthOptions) {
     baseURL: options.baseURL,
     secret: options.secret,
     basePath: '/api/auth',
-    trustedOrigins: ['talewalk://', 'https://api.talewalk.app'],
+    trustedOrigins: ['talewalk://'],
     database: drizzleAdapter(db, { provider: 'pg', usePlural: true, schema }),
     socialProviders: options.social,
     // Our own limits are counted in the database (below); the built-in ones live in memory.
