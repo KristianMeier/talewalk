@@ -13,7 +13,24 @@ import { eq, sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import express, { type Express, type RequestHandler } from 'express';
 import helmet from 'helmet';
+import multer from 'multer';
 import * as z from 'zod/mini';
+import { AUDIO_MIME, audioDurationSeconds, detectAudioKind } from './ai/audio.js';
+import { type Ai, aiFromEnv } from './ai/claude.js';
+import { type Transcriber, transcriberFromEnv } from './ai/scribe.js';
+import {
+  AI_LIMITS,
+  type AiContext,
+  type AiLimits,
+  ensureChapter,
+  habitIdeas,
+  hideChapter,
+  listChapters,
+  reportChapter,
+  voiceCheckin,
+} from './services/ai.js';
+import { AUDIO_MAX_BYTES, AUDIO_MAX_SECONDS, IdeasInput, ReportInput } from '@talewalk/shared';
+import type { Request, Response } from 'express';
 import { type Auth, createAuth } from './auth.js';
 import { type AppDb, getDb } from './db/client.js';
 import * as t from './db/schema.js';
@@ -47,6 +64,9 @@ export type AppDeps = {
   secret: () => string;
   cronSecret: () => string | undefined;
   guestsPerIpPerHour: number;
+  ai: () => Ai;
+  transcribe: () => Transcriber;
+  limits: AiLimits;
 };
 
 function lazy<T>(make: () => T): () => T {
@@ -74,6 +94,9 @@ export function defaultDeps(): AppDeps {
     secret,
     cronSecret: () => process.env['CRON_SECRET'],
     guestsPerIpPerHour: 10,
+    ai: lazy(() => aiFromEnv()),
+    transcribe: lazy(() => transcriberFromEnv()),
+    limits: AI_LIMITS,
   };
 }
 
@@ -250,6 +273,58 @@ export function createApp(deps: AppDeps = defaultDeps()): Express {
   app.delete('/api/checkins/:id', user, async (req, res) => {
     await undoCheckIn(deps.db(), authed(res).userId, idParam(req));
     res.json(await loadGame(deps.db(), authed(res).userId));
+  });
+
+  const aiContext = (req: Request, res: Response): AiContext => ({
+    db: deps.db(),
+    ai: deps.ai(),
+    transcribe: deps.transcribe(),
+    user: authed(res),
+    ip: ipOf(req),
+    secret: deps.secret(),
+    limits: deps.limits,
+  });
+  app.post('/api/ai/habit-ideas', user, async (req, res) => {
+    res.json(await habitIdeas(aiContext(req, res), parseBody(IdeasInput, req).goal));
+  });
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: AUDIO_MAX_BYTES, files: 1, fields: 0 },
+  });
+  app.post('/api/ai/voice-checkin', user, upload.single('audio'), async (req, res) => {
+    const buffer = req.file?.buffer;
+    const kind = buffer ? detectAudioKind(buffer) : null;
+    if (!buffer || !kind) throw new HttpError(415, 'AUDIO_INVALID');
+    const seconds = audioDurationSeconds(buffer, kind);
+    if (seconds !== null && seconds > AUDIO_MAX_SECONDS + 2)
+      throw new HttpError(413, 'AUDIO_TOO_LONG');
+    res.json(
+      await voiceCheckin(aiContext(req, res), {
+        buffer,
+        mimeType: AUDIO_MIME[kind],
+        filename: 'audio',
+      }),
+    );
+  });
+  app.get('/api/chapters', user, async (_req, res) => {
+    res.json({ chapters: await listChapters(deps.db(), authed(res).userId) });
+  });
+  app.post('/api/chapters/current', user, async (req, res) => {
+    await ensureChapter(aiContext(req, res));
+    res.json({ chapters: await listChapters(deps.db(), authed(res).userId) });
+  });
+  app.post('/api/chapters/:id/hide', user, async (req, res) => {
+    await hideChapter(deps.db(), authed(res).userId, idParam(req));
+    res.status(204).end();
+  });
+  app.post('/api/chapters/:id/report', user, async (req, res) => {
+    await reportChapter(
+      deps.db(),
+      authed(res).userId,
+      idParam(req),
+      parseBody(ReportInput, req).reason,
+    );
+    res.status(204).end();
   });
 
   app.get('/api/cron/purge', async (req, res) => {

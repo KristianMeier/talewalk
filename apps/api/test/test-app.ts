@@ -9,6 +9,8 @@ import { createApp, type AppDeps } from '../src/app.js';
 import { type AuthOptions, createAuth } from '../src/auth.js';
 import type { AppDb } from '../src/db/client.js';
 import * as schema from '../src/db/schema.js';
+import { createMockAi } from '../src/ai/claude.js';
+import { AI_LIMITS } from '../src/services/ai.js';
 import type { Mailer } from '../src/services/mail.js';
 
 export const ORIGIN = 'http://localhost:3000';
@@ -50,6 +52,9 @@ export async function createTestApp(
     secret: () => SECRET,
     cronSecret: () => 'cron',
     guestsPerIpPerHour: 1000,
+    ai: () => createMockAi(),
+    transcribe: () => async () => ({ text: 'I did read ten pages', seconds: 3 }),
+    limits: AI_LIMITS,
     ...opts.deps,
   });
   return { app, db, close, mails, auth };
