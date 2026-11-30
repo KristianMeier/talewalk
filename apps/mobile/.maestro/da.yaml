@@ -52,6 +52,10 @@ appId: app.talewalk
     commands:
       - tapOn:
           id: celebrate-done
+- swipe:
+    start: 50%, 60%
+    end: 50%, 30%
+- waitForAnimationToEnd
 - tapOn: 'Glemte du at krydse af i går\?'
 - waitForAnimationToEnd
 - takeScreenshot: out/da-04-yesterday
@@ -100,7 +104,6 @@ appId: app.talewalk
 - scrollUntilVisible:
     element:
       id: sign-out
-    centerElement: true
 - swipe:
     start: 50%, 60%
     end: 50%, 20%
