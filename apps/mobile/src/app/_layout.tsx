@@ -4,11 +4,12 @@ import { type ErrorBoundaryProps, router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { localeOf, texts } from '@talewalk/shared';
+import { barButton } from '@/components/bar-button';
 import { Celebrations } from '@/components/celebration';
-import { Button, Icon, Skeleton, T } from '@/components/ui';
+import { Button, Skeleton, T } from '@/components/ui';
 import { DIAGNOSTICS } from '@/lib/config';
 import { AppProvider, useApp } from '@/state/app';
 import { C, HEADER, S } from '@/theme';
@@ -79,17 +80,7 @@ function Navigator() {
       presentation: 'modal',
       headerShown: true,
       title,
-      headerLeft: () => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.common.close}
-          hitSlop={12}
-          onPress={() => router.back()}
-          testID="close"
-        >
-          <Icon name="xmark" size={20} />
-        </Pressable>
-      ),
+      unstable_headerLeftItems: barButton(t.common.close, 'xmark', () => router.back()),
     }) as const;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>

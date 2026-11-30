@@ -25,10 +25,10 @@ appId: app.talewalk
 - tapOn: 'Sign in'
 - tapOn:
     id: field-email
-- inputText: en@example.com
+- inputText: demo
 - tapOn:
     id: field-password
-- inputText: correct-horse-1
+- inputText: demo
 - pressKey: Enter
 - tapOn:
     id: submit
@@ -63,8 +63,7 @@ appId: app.talewalk
     id: voice
 - waitForAnimationToEnd
 - takeScreenshot: out/en-05-voice-consent
-- tapOn:
-    id: close
+- tapOn: 'Close'
 - tapOn: 'Journey'
 - waitForAnimationToEnd
 - takeScreenshot: out/en-06-journey
@@ -95,8 +94,7 @@ appId: app.talewalk
 - tapOn: 'Profile'
 - waitForAnimationToEnd
 - takeScreenshot: out/en-10-profile
-- tapOn:
-    id: settings
+- tapOn: 'Settings'
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
@@ -104,6 +102,7 @@ appId: app.talewalk
 - takeScreenshot: out/en-11-settings
 - tapOn:
     id: sign-out
+- tapOn: 'Sign out and lose it'
 - extendedWaitUntil:
     visible:
       id: guest

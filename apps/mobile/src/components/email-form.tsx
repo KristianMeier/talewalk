@@ -1,5 +1,5 @@
 import { SegmentedControl } from '@/components/segmented';
-import { MIN_PASSWORD_LENGTH } from '@talewalk/shared';
+import { DEMO, MIN_PASSWORD_LENGTH } from '@talewalk/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
@@ -9,7 +9,7 @@ import { S } from '@/theme';
 
 /** Signing in (upgrade = false), or moving a guest's journey to an account. */
 export function EmailForm({ upgrade }: { upgrade: boolean }) {
-  const { api, authenticate, t } = useApp();
+  const { api, authenticate, locale, t } = useApp();
   const [tab, setTab] = useState(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -19,6 +19,16 @@ export function EmailForm({ upgrade }: { upgrade: boolean }) {
   const signUp = tab === 0;
   const submit = async () => {
     setError('');
+    // demo / demo: a journey with sample data, for trying the app (and for App Review).
+    if (!upgrade && email.trim().toLowerCase() === DEMO && password.toLowerCase() === DEMO) {
+      setBusy(true);
+      try {
+        await authenticate(() => api.demo(locale));
+      } catch (err) {
+        setError(errorText(err, t));
+      }
+      return setBusy(false);
+    }
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError(t.auth.badEmail);
     if (signUp && password.length < MIN_PASSWORD_LENGTH) return setError(t.auth.shortPassword);
     setBusy(true);

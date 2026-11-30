@@ -1,6 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { Pressable } from 'react-native';
-import { Icon } from '@/components/ui';
+import { barButton } from '@/components/bar-button';
 import { useApp } from '@/state/app';
 import { HEADER } from '@/theme';
 
@@ -12,16 +11,8 @@ export default function Layout() {
         name="index"
         options={{
           title: t.tabs.profile,
-          headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.profile.settings}
-              hitSlop={12}
-              onPress={() => router.push('/profile/settings')}
-              testID="settings"
-            >
-              <Icon name="gearshape" size={24} />
-            </Pressable>
+          unstable_headerRightItems: barButton(t.profile.settings, 'gearshape', () =>
+            router.push('/profile/settings'),
           ),
         }}
       />

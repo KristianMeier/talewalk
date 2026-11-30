@@ -172,6 +172,14 @@ export const VoiceResponse = z.object({
 export type VoiceResponse = z.infer<typeof VoiceResponse>;
 
 export const GuestInput = z.object({ ageConfirmed: z.literal(true) });
+/** Username "demo", password "demo": a fresh private journey with sample data, never a shared account. */
+export const DEMO = 'demo';
+export const DemoInput = z.object({
+  username: z.literal(DEMO),
+  password: z.literal(DEMO),
+  ageConfirmed: z.literal(true),
+  locale: z.enum(LOCALES),
+});
 export const UpgradeInput = z.object({
   /** The guest session's cookie header, kept by the app while the new account signs in. */
   guestCookie: z.string().check(z.maxLength(4000)),

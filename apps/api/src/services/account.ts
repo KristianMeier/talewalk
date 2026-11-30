@@ -5,10 +5,14 @@ import { type AppDb, rowsOf } from '../db/client.js';
 import * as t from '../db/schema.js';
 import { decrypt, encrypt } from '../lib/crypto.js';
 import { HttpError } from '../lib/http.js';
+import { seedUser } from './seed.js';
 import type { AppleTokens } from './social.js';
 
 /** A guest has no real email or name; the address ends in .invalid and can never log in. */
-export async function createGuest(db: AppDb, auth: Auth): Promise<{ cookies: string[] }> {
+export async function createGuest(
+  db: AppDb,
+  auth: Auth,
+): Promise<{ cookies: string[]; userId: string }> {
   const email = `${randomBytes(16).toString('hex')}@${GUEST_DOMAIN}`;
   const { headers, response } = await auth.api.signUpEmail({
     body: { email, name: 'Guest', password: randomBytes(32).toString('base64url') },
@@ -18,7 +22,19 @@ export async function createGuest(db: AppDb, auth: Auth): Promise<{ cookies: str
     .update(t.users)
     .set({ isGuest: true, ageConfirmedAt: new Date() })
     .where(eq(t.users.id, response.user.id));
-  return { cookies: headers.getSetCookie() };
+  return { cookies: headers.getSetCookie(), userId: response.user.id };
+}
+
+/** "demo / demo": a new guest with three weeks of sample data. Everyone gets their own. */
+export async function createDemo(
+  db: AppDb,
+  auth: Auth,
+  locale: 'da' | 'en',
+): Promise<{ cookies: string[] }> {
+  const { cookies, userId } = await createGuest(db, auth);
+  await db.update(t.users).set({ locale }).where(eq(t.users.id, userId));
+  await seedUser(db, userId, locale === 'da');
+  return { cookies };
 }
 
 export async function upgradeGuest(

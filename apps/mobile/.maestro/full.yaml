@@ -107,8 +107,7 @@ appId: app.talewalk
     notVisible: '.*Apple Intelligence.*'
     timeout: 20000
 - takeScreenshot: out/12-profile
-- tapOn:
-    id: settings
+- tapOn: 'Settings'
 - waitForAnimationToEnd
 - takeScreenshot: out/13-settings
 - scrollUntilVisible:

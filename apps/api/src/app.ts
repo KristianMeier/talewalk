@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import {
   CheckinInput,
+  DemoInput,
   GuestInput,
   NewHabit,
   HabitPatch,
@@ -36,6 +37,7 @@ import { type AppDb, getDb } from './db/client.js';
 import * as t from './db/schema.js';
 import { authed, HttpError, idParam, ipOf, notFound, onError, parseBody } from './lib/http.js';
 import {
+  createDemo,
   createGuest,
   deleteAccount,
   exportAccount,
@@ -163,6 +165,18 @@ export function createApp(deps: AppDeps = defaultDeps()): Express {
       throw new HttpError(429, 'RATE_LIMITED');
     }
     const { cookies } = await createGuest(deps.db(), deps.auth());
+    res.append('Set-Cookie', cookies);
+    res.status(201).json({ ok: true });
+  });
+  app.post('/api/demo', async (req, res) => {
+    const { locale } = parseBody(DemoInput, req);
+    // The same limit as guests: a demo is one.
+    if (
+      !(await allow(deps.db(), deps.secret(), 'guest-ip', ipOf(req), 3600, deps.guestsPerIpPerHour))
+    ) {
+      throw new HttpError(429, 'RATE_LIMITED');
+    }
+    const { cookies } = await createDemo(deps.db(), deps.auth(), locale);
     res.append('Set-Cookie', cookies);
     res.status(201).json({ ok: true });
   });

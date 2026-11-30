@@ -111,6 +111,8 @@ export function createApi(deps: Deps) {
     ).chapters;
 
   return {
+    demo: (locale: 'da' | 'en') =>
+      request('POST', '/demo', { username: 'demo', password: 'demo', ageConfirmed: true, locale }),
     guest: () => request('POST', '/guest', { ageConfirmed: true }),
     signUp: (b: { email: string; password: string; name: string }, capture?: Capture) =>
       request('POST', '/auth/sign-up/email', { ...b, ageConfirmed: true }, { capture }),

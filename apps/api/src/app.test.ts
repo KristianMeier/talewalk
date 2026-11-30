@@ -137,6 +137,47 @@ describe('guest', () => {
   });
 });
 
+describe('demo / demo', () => {
+  const demo = (over = {}) =>
+    request(app)
+      .post('/api/demo')
+      .send({ username: 'demo', password: 'demo', ageConfirmed: true, locale: 'da', ...over });
+  it('gives everyone a journey of their own', async () => {
+    const start = async () => {
+      const res = await demo().expect(201);
+      const cookie = ((res.headers['set-cookie'] ?? []) as unknown as string[])
+        .map((c) => c.split(';')[0])
+        .join('; ');
+      const get = (path: string) => request(app).get(path).set('Cookie', cookie).expect(200);
+      return { get, cookie };
+    };
+    const [a, b] = [await start(), await start()];
+    const game = (await a.get('/api/game')).body as GameResponse;
+    expect([game.state.mapStage, game.habits[0]?.name]).toEqual([20, 'Læs ti sider']);
+    expect((await a.get('/api/profile')).body.user).toMatchObject({ isGuest: true, email: null });
+    expect((await a.get('/api/chapters')).body.chapters).toHaveLength(3);
+    await request(app).delete('/api/me').set('Cookie', a.cookie).expect(204);
+    await b.get('/api/game');
+  });
+  it('needs the right words and 16+, and is limited like guests', async () => {
+    await demo({ password: 'x' }).expect(400);
+    await demo({ ageConfirmed: false }).expect(400);
+    const limited = await createTestApp({ deps: { guestsPerIpPerHour: 1 } });
+    const go = () =>
+      request(limited.app)
+        .post('/api/demo')
+        .send({ username: 'demo', password: 'demo', ageConfirmed: true, locale: 'en' });
+    await go().expect(201);
+    await go().expect(429);
+    await limited.close();
+  });
+  it('is not a Better Auth account', async () => {
+    expect(
+      (await post('/sign-in/email', { email: 'demo', password: 'demo' })).status,
+    ).toBeGreaterThanOrEqual(400);
+  });
+});
+
 describe('email login', () => {
   it('needs 16+, signs in and out', async () => {
     expect((await signUp(app, { ageConfirmed: false })).res.status).toBe(400);

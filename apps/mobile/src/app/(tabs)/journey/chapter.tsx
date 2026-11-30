@@ -1,8 +1,9 @@
 import { REPORT_REASONS } from '@talewalk/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ActionSheetIOS, Alert, Linking, Pressable, ScrollView } from 'react-native';
+import { ActionSheetIOS, Alert, Linking, ScrollView } from 'react-native';
+import { barButton } from '@/components/bar-button';
 import { ChapterText, SourceLabel } from '@/components/chapter-card';
-import { Button, Icon, T } from '@/components/ui';
+import { Button, T } from '@/components/ui';
 import { errorText, useApp } from '@/state/app';
 import { S } from '@/theme';
 
@@ -63,17 +64,7 @@ export default function ChapterScreen() {
     >
       <Stack.Screen
         options={{
-          headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.journey.more}
-              hitSlop={12}
-              onPress={menu}
-              testID="more"
-            >
-              <Icon name="ellipsis.circle" size={24} />
-            </Pressable>
-          ),
+          unstable_headerRightItems: barButton(t.journey.more, 'ellipsis.circle', menu),
         }}
       />
       <T v="small" muted>

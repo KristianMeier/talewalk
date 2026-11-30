@@ -14,3 +14,10 @@ A separate agent reviewed the code; all 12 findings and the 4 smaller ones were 
 - Habits have client-made ids, so a repeated request creates nothing twice.
 
 Found by the simulator, not by tests: the app started on the email screen with no way back.
+
+## After the review
+
+- `demo` / `demo` (asked for by Kristian): not a shared account but a new guest with three weeks of sample data per sign-in.
+  A shared account with a known password could be changed or deleted by anyone, also in the middle of App Review.
+- The simulator froze after signing in by email. A stack sample showed a loop in the navigation bar's accessibility tree
+  after a sheet with our own view in the bar was removed. Bar buttons are now the system's own.

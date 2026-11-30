@@ -20,6 +20,12 @@ export async function seedReview(db: AppDb, email: string, da = false): Promise<
     .from(t.users)
     .where(and(eq(t.users.email, email), eq(t.users.isGuest, false)));
   if (!user) throw new Error('No such account. Create it in the app first.');
+  return seedUser(db, user.id, da);
+}
+
+/** Refuses a user that already has habits. */
+export async function seedUser(db: AppDb, userId: string, da = false): Promise<string> {
+  const user = { id: userId };
   if ((await db.select().from(t.habits).where(eq(t.habits.userId, user.id))).length) {
     throw new Error('The account already has habits. Nothing was changed.');
   }

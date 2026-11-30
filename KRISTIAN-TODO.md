@@ -56,7 +56,7 @@ Prøv: kom i gang uden konto · prolog · vælg følgesvend og vaner · kryds af
 
 ## 7. Før indsendelse (T11)
 
-- Opret en **review-konto** i appen (Fortsæt med email) med en mail, du ejer. Skriv mailen i chatten, så fylder Claude tre ugers data i den (`apps/api/scripts/seed-review.ts`). Kodeordet skriver du kun i App Store Connect.
+- Review-login er **demo / demo** (Fortsæt med email → Log ind). Hvert login giver en frisk rejse med tre ugers data, så du skal ikke oprette en konto. Skriv `demo` i begge felter under App Review Information.
 - Varemærke: søg "Talewalk" på euipo.europa.eu/eSearch og dkpto.dk (klasse 9 og 42).
 - App Privacy, aldersskema, tekster og review-note: kopiér fra `docs/app-store.md`.
 - Privatlivspolitikken siger "en privat udvikler i Danmark". GDPR kræver normalt navn på den dataansvarlige: sig til, om dit navn må stå der.

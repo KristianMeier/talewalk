@@ -54,9 +54,9 @@ Keywords da: vaner,vane,rutine,eventyr,historie,mål,streak,dagligt,planlægger,
 >
 > How to try it in a minute: tap "I am 16 or older" and "Start without an account". The prologue (the first chapter) is the first screen. Choose a companion and a habit, then check it off on Today and open Journey.
 >
-> Review account with several weeks of data: see the sign-in fields (Continue with email → Sign in).
+> Account with several weeks of data: Continue with email → Sign in → username demo, password demo. Every sign-in gives a fresh private copy, so nothing a reviewer does (also deleting the account) affects the next one.
 >
-> AI: optional and off by default. Text AI (Anthropic) and voice (ElevenLabs + Anthropic) have two separate consent screens, shown before anything is sent: Profile → gear → AI. Everything works without them. All points, levels and streaks come from a deterministic rules engine; AI output can never change them. Chapters are filtered on the server, and every chapter has "Report chapter" and "Hide chapter". A new chapter is written on Mondays; the review account already has some.
+> AI: optional and off by default. Text AI (Anthropic) and voice (ElevenLabs + Anthropic) have two separate consent screens, shown before anything is sent: Profile → gear → AI. Everything works without them. All points, levels and streaks come from a deterministic rules engine; AI output can never change them. Chapters are filtered on the server, and every chapter has "Report chapter" and "Hide chapter". A new chapter is written on Mondays; the demo account already has some.
 >
 > There is no health content, no HealthKit, no purchases, no ads, no tracking, and users cannot see each other. Account deletion: Profile → gear → Delete account (guests too).
 >
@@ -73,4 +73,4 @@ Answer truthfully: no violence beyond mild fantasy in text (none or infrequent/m
 
 ## Still needed before submission
 
-See KRISTIAN-TODO.md: App Store Connect app, Apple login, keys, working contact email, review account, and the ten points of SPEC 0 tried on a real iPhone.
+See KRISTIAN-TODO.md: App Store Connect app, Apple login, keys, working contact email, and the ten points of SPEC 0 tried on a real iPhone.
