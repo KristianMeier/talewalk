@@ -22,7 +22,7 @@ Domænet er `talewalkhabits.app`, og kontakten er din Gmail (bekræftet af dig i
 Kør i en terminal (EAS opretter selv app-id, profiler og appen i App Store Connect):
 
 ```powershell
-cd C:UserskmiaDocumentsKristianTalewalkappsmobile; npx.cmd eas-cli@latest build --platform ios --profile testflight --auto-submit-with-profile testflight
+cd C:/Users/kmia/Documents/Kristian/Talewalk/apps/mobile; npx.cmd eas-cli@latest build --platform ios --profile testflight --auto-submit-with-profile testflight
 ```
 
 Log ind med Apple-ID og koden fra telefonen, og svar ja (Enter) til resten, også for widgetten. Apple-login og Google-login er slået fra i dette build; mail med kode virker ikke endnu.
