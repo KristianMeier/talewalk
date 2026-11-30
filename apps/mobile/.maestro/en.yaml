@@ -1,0 +1,106 @@
+# en: email login, chapters, report, voice consent, yesterday, sign out
+appId: app.talewalk
+---
+- launchApp:
+    clearKeychain: true
+    clearState: true
+    arguments:
+      AppleLanguages: '(en)'
+      AppleLocale: 'en_US'
+- extendedWaitUntil:
+    visible:
+      id: guest
+    timeout: 60000
+- takeScreenshot: out/en-01-welcome
+- scrollUntilVisible:
+    element:
+      id: age
+- tapOn:
+    id: age
+- tapOn:
+    id: email
+- extendedWaitUntil:
+    visible: 'Sign in'
+    timeout: 15000
+- tapOn: 'Sign in'
+- tapOn:
+    id: field-email
+- inputText: en@example.com
+- tapOn:
+    id: field-password
+- inputText: correct-horse-1
+- pressKey: Enter
+- tapOn:
+    id: submit
+- extendedWaitUntil:
+    visible:
+      id: habit-Water the plants
+    timeout: 30000
+- takeScreenshot: out/en-02-today
+- tapOn:
+    id: habit-Water the plants
+- waitForAnimationToEnd
+- takeScreenshot: out/en-03-checked
+- runFlow:
+    when:
+      visible:
+        id: celebrate-done
+    commands:
+      - tapOn:
+          id: celebrate-done
+- tapOn: 'Forgot to check off yesterday\?'
+- waitForAnimationToEnd
+- takeScreenshot: out/en-04-yesterday
+- scrollUntilVisible:
+    element:
+      id: voice
+    direction: UP
+- tapOn:
+    id: voice
+- waitForAnimationToEnd
+- takeScreenshot: out/en-05-voice-consent
+- tapOn:
+    id: close
+- tapOn: 'Journey'
+- waitForAnimationToEnd
+- takeScreenshot: out/en-06-journey
+- swipe:
+    start: 50%, 60%
+    end: 50%, 15%
+- waitForAnimationToEnd
+- takeScreenshot: out/en-07-map
+- scrollUntilVisible:
+    element:
+      id: newest
+    direction: UP
+- tapOn:
+    id: newest
+- waitForAnimationToEnd
+- takeScreenshot: out/en-08-chapter
+- scrollUntilVisible:
+    element:
+      id: report
+- tapOn:
+    id: report
+- tapOn: 'It is not true'
+- extendedWaitUntil:
+    visible: 'Thank you.*'
+    timeout: 15000
+- takeScreenshot: out/en-09-reported
+- tapOn: 'OK'
+- tapOn: 'Profile'
+- waitForAnimationToEnd
+- takeScreenshot: out/en-10-profile
+- tapOn:
+    id: settings
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: sign-out
+- takeScreenshot: out/en-11-settings
+- tapOn:
+    id: sign-out
+- extendedWaitUntil:
+    visible:
+      id: guest
+    timeout: 20000

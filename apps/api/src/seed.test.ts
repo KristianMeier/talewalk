@@ -1,0 +1,15 @@
+import { expect, it } from 'vitest';
+import { createTestApp, signUp } from '../test/test-app.js';
+import { seedReview } from './services/seed.js';
+
+it('fills an empty account once, and never an account with data', async () => {
+  const { app, db, close } = await createTestApp();
+  const { agent, email } = await signUp(app);
+  expect(await seedReview(db, email)).toContain('3 chapters');
+  await expect(seedReview(db, email)).rejects.toThrow('already has habits');
+  await expect(seedReview(db, 'nobody@example.com')).rejects.toThrow('No such account');
+  const { body } = await agent.get('/api/game').expect(200);
+  expect(body.state.mapStage).toBe(20);
+  expect((await agent.post('/api/chapters/current').send({})).body.chapters).toHaveLength(3);
+  await close();
+});

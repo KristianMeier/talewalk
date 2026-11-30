@@ -14,6 +14,12 @@ on:
       device:
         description: Simulator name prefix (iPhone or iPad)
         default: iPhone
+      text_size:
+        description: Content size (large, accessibility-extra-extra-extra-large)
+        default: large
+      appearance:
+        description: light or dark
+        default: light
 permissions:
   contents: read
 jobs:
@@ -26,6 +32,8 @@ jobs:
       EXPO_PUBLIC_TEST_CRASH: ${{ inputs.crash_test && '1' || '0' }}
       FLOW: ${{ inputs.crash_test && 'crash' || inputs.flow }}
       DEVICE: ${{ inputs.device }}
+      TEXT_SIZE: ${{ inputs.text_size }}
+      APPEARANCE: ${{ inputs.appearance }}
       MOCK_AI: 'true'
       MAESTRO_CLI_NO_ANALYTICS: '1'
       APP: ${{ github.workspace }}/native/Talewalk.app
@@ -83,6 +91,8 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" content_size "$TEXT_SIZE"
+          xcrun simctl ui "$UDID" appearance "$APPEARANCE"
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" app.talewalk
           sleep 20

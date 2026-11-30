@@ -1,0 +1,106 @@
+# da: email login, chapters, report, voice consent, yesterday, sign out
+appId: app.talewalk
+---
+- launchApp:
+    clearKeychain: true
+    clearState: true
+    arguments:
+      AppleLanguages: '(da)'
+      AppleLocale: 'da_DK'
+- extendedWaitUntil:
+    visible:
+      id: guest
+    timeout: 60000
+- takeScreenshot: out/da-01-welcome
+- scrollUntilVisible:
+    element:
+      id: age
+- tapOn:
+    id: age
+- tapOn:
+    id: email
+- extendedWaitUntil:
+    visible: 'Log ind'
+    timeout: 15000
+- tapOn: 'Log ind'
+- tapOn:
+    id: field-email
+- inputText: da@example.com
+- tapOn:
+    id: field-password
+- inputText: correct-horse-1
+- pressKey: Enter
+- tapOn:
+    id: submit
+- extendedWaitUntil:
+    visible:
+      id: habit-Vand planterne
+    timeout: 30000
+- takeScreenshot: out/da-02-today
+- tapOn:
+    id: habit-Vand planterne
+- waitForAnimationToEnd
+- takeScreenshot: out/da-03-checked
+- runFlow:
+    when:
+      visible:
+        id: celebrate-done
+    commands:
+      - tapOn:
+          id: celebrate-done
+- tapOn: 'Glemte du at krydse af i går\?'
+- waitForAnimationToEnd
+- takeScreenshot: out/da-04-yesterday
+- scrollUntilVisible:
+    element:
+      id: voice
+    direction: UP
+- tapOn:
+    id: voice
+- waitForAnimationToEnd
+- takeScreenshot: out/da-05-voice-consent
+- tapOn:
+    id: close
+- tapOn: 'Rejse'
+- waitForAnimationToEnd
+- takeScreenshot: out/da-06-journey
+- swipe:
+    start: 50%, 60%
+    end: 50%, 15%
+- waitForAnimationToEnd
+- takeScreenshot: out/da-07-map
+- scrollUntilVisible:
+    element:
+      id: newest
+    direction: UP
+- tapOn:
+    id: newest
+- waitForAnimationToEnd
+- takeScreenshot: out/da-08-chapter
+- scrollUntilVisible:
+    element:
+      id: report
+- tapOn:
+    id: report
+- tapOn: 'Det passer ikke'
+- extendedWaitUntil:
+    visible: 'Tak.*'
+    timeout: 15000
+- takeScreenshot: out/da-09-reported
+- tapOn: 'OK'
+- tapOn: 'Profil'
+- waitForAnimationToEnd
+- takeScreenshot: out/da-10-profile
+- tapOn:
+    id: settings
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: sign-out
+- takeScreenshot: out/da-11-settings
+- tapOn:
+    id: sign-out
+- extendedWaitUntil:
+    visible:
+      id: guest
+    timeout: 20000
