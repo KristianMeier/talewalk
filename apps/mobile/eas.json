@@ -7,19 +7,36 @@
   "build": {
     "base": {
       "node": "24.19.0",
-      "env": { "EXPO_PUBLIC_API_URL": "https://talewalk-api.vercel.app" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://talewalk-api.vercel.app"
+      }
     },
-    "development": { "extends": "base", "developmentClient": true, "distribution": "internal" },
-    "production": { "extends": "base", "autoIncrement": true },
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "production": {
+      "extends": "base",
+      "autoIncrement": true
+    },
     "testflight": {
       "extends": "production",
-      "env": { "EXPO_PUBLIC_DIAGNOSTICS": "1" }
+      "env": {
+        "EXPO_PUBLIC_DIAGNOSTICS": "1"
+      }
     }
   },
   "submit": {
-    "production": { "ios": {} },
+    "production": {
+      "ios": {
+        "ascAppId": "6841133379"
+      }
+    },
     "testflight": {
-      "ios": { "appName": "Talewalk: Habit Adventures", "sku": "talewalk", "language": "en-US" }
+      "ios": {
+        "ascAppId": "6841133379"
+      }
     }
   }
 }
