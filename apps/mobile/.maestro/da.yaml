@@ -67,13 +67,6 @@ appId: app.talewalk
 - tapOn: 'Rejse'
 - waitForAnimationToEnd
 - takeScreenshot: out/da-06-journey
-- swipe:
-    start: 50%, 60%
-    end: 50%, 15%
-- waitForAnimationToEnd
-- takeScreenshot: out/da-07-map
-- tapOn: 'Rejse'
-- waitForAnimationToEnd
 - extendedWaitUntil:
     visible:
       id: newest
@@ -93,6 +86,12 @@ appId: app.talewalk
     timeout: 15000
 - takeScreenshot: out/da-09-reported
 - tapOn: 'OK'
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 60%
+    end: 50%, 15%
+- waitForAnimationToEnd
+- takeScreenshot: out/da-07-map
 - tapOn: 'Profil'
 - waitForAnimationToEnd
 - takeScreenshot: out/da-10-profile
