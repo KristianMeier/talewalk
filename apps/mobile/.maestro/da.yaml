@@ -72,10 +72,12 @@ appId: app.talewalk
     end: 50%, 15%
 - waitForAnimationToEnd
 - takeScreenshot: out/da-07-map
-- scrollUntilVisible:
-    element:
+- tapOn: 'Rejse'
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
       id: newest
-    direction: UP
+    timeout: 10000
 - tapOn:
     id: newest
 - waitForAnimationToEnd

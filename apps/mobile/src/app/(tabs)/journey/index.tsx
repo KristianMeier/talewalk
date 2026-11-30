@@ -63,7 +63,7 @@ export default function Journey() {
         type={profile?.characterType ?? 'fox'}
         color={profile?.characterColor ?? 'amber'}
         pose={hungry ? 'rest' : stage >= 66 ? 'cheer' : 'idle'}
-        height={Math.min(520, height * 0.55)}
+        height={Math.min(440, height * 0.45)}
         label={`${t.journey.map(stage, 66)} ${t.journey.fog}`}
       />
       <Button
