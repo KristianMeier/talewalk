@@ -299,13 +299,11 @@ describe('Apple and Google', () => {
     ]);
   });
   it('encryption refuses a changed text', () => {
-    const e = encrypt('x', SECRET);
-    expect(() =>
-      decrypt(
-        e.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')),
-        SECRET,
-      ),
-    ).toThrow();
+    const parts = encrypt('secret text', SECRET).split('.');
+    const bytes = Buffer.from(parts[2] ?? '', 'base64url');
+    bytes[0] = (bytes[0] ?? 0) ^ 1;
+    const changed = [parts[0], parts[1], bytes.toString('base64url')].join('.');
+    expect(() => decrypt(changed, SECRET)).toThrow();
   });
 });
 
