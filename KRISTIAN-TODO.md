@@ -8,7 +8,7 @@
 - **Kun startet, ikke gennemprøvet:** iPad (startskærm vises), største tekststørrelse (kun velkomst set; overskriften er rettet bagefter, men ikke set igen).
 - **Ikke testet overhovedet:** rigtig telefon, mikrofon og dansk tale, widget på skærmen, notifikationer, haptik, VoiceOver, 60 fps, iOS 16.4 (laveste version i buildet), Apple-/Google-login, mail med kode, gæst → konto i simulator (kun i server-tests).
 - **GitHubs gratis minutter ser ud til at være brugt op** (ca. 196 macOS-minutter i dag, de tæller ti gange). De nulstilles normalt den 1. i måneden. De sidste ændringer (tekststørrelse, skærmbilleder på siden) er kun testet lokalt. Aktivér ikke betaling.
-- **Ikke i TestFlight og ikke i App Store.** Det kræver punkt 3–5.
+- **Ikke i TestFlight og ikke i App Store.** TestFlight kræver punkt 3.
 
 Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den er ikke med i git).
 Når du har udfyldt noget i `.env`, så skriv "nøglerne er klar", så lægger Claude dem på Vercel og bygger videre.
@@ -17,31 +17,23 @@ Når du har udfyldt noget i `.env`, så skriv "nøglerne er klar", så lægger C
 
 Domænet er `talewalkhabits.app`, og kontakten er din Gmail (bekræftet af dig i chatten 30. nov.). Intet at gøre.
 
-## 3. Haster: App Store Connect
+## 3. FØRST: TestFlight (kun demo-login, kræver ingen nøgler)
 
-1. developer.apple.com/account → Identifiers → **+** → App IDs → App → Bundle ID (Explicit) `app.talewalk` → flueben ved **App Groups** og **Sign in with Apple** → Register.
-2. appstoreconnect.apple.com → Apps → **+** → New App → iOS → Name `Talewalk: Habit Adventures` → English (U.S.) → Bundle ID `app.talewalk` → SKU `talewalk` → Full Access → Create.
-3. App Information → kopiér tallet **Apple ID**, og skriv det i chatten (det er ikke hemmeligt).
+Kør i en terminal (EAS opretter selv app-id, profiler og appen i App Store Connect):
 
-Blokerer: T10.
+```powershell
+cd C:UserskmiaDocumentsKristianTalewalkappsmobile; npx.cmd eas-cli@latest build --platform ios --profile testflight --auto-submit-with-profile testflight
+```
 
-## 4. Nøgler til login og mail
+Log ind med Apple-ID og koden fra telefonen, og svar ja (Enter) til resten, også for widgetten. Apple-login og Google-login er slået fra i dette build; mail med kode virker ikke endnu.
+
+## 4. Senere: nøgler til login og mail (ikke nødvendige for TestFlight)
 
 - **Apple:** developer.apple.com/account → Keys → **+** → navn `Talewalk Sign in` → Sign in with Apple → Configure → `app.talewalk` → Save → Continue → Register → Download (kun én gang). I `.env`: `APPLE_TEAM_ID` (øverst til højre på siden), `APPLE_KEY_ID`, og filens indhold i `APPLE_PRIVATE_KEY`.
 - **Google:** console.cloud.google.com → nyt projekt `Talewalk` → OAuth consent screen (External) → Credentials → Create credentials → OAuth client ID, to gange: **Web application** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) og **iOS** med bundle id `app.talewalk` (`GOOGLE_IOS_CLIENT_ID`).
 - **Resend:** resend.com → gratis konto → API Keys → Create (`RESEND_API_KEY`) → Domains → Add `talewalkhabits.app` → læg de viste poster ind i Vercels DNS (som i punkt 2) → Verify.
 
 Uden dem er knapperne til Apple og Google skjult, og "Glemt kodeord" sender ingen mail. **Uden Resend må appen ikke indsendes** (glemt kodeord virker ikke).
-
-## 5. Ét Apple-login på din PC (første build)
-
-Når punkt 3 og 4 er klar: åbn en terminal, og kør i mappen `Talewalk\apps\mobile`:
-
-```powershell
-npx.cmd eas-cli@latest build --platform ios --profile production
-```
-
-Log ind med dit Apple-ID og koden fra telefonen, og svar ja til, at EAS laver profiler til både appen og widgetten. Derefter kan Claude bygge og sende til TestFlight selv.
 
 ## 6. Når appen er på din telefon (T10)
 
@@ -52,7 +44,6 @@ Prøv: kom i gang uden konto · prolog · vælg følgesvend og vaner · kryds af
 - Review-login er **demo / demo** (Fortsæt med email → Log ind). Hvert login giver en frisk rejse med tre ugers data, så du skal ikke oprette en konto. Skriv `demo` i begge felter under App Review Information.
 - Varemærke: søg "Talewalk" på euipo.europa.eu/eSearch og dkpto.dk (klasse 9 og 42).
 - App Privacy, aldersskema, tekster og review-note: kopiér fra `docs/app-store.md`.
-- Privatlivspolitikken siger "en privat udvikler i Danmark". GDPR kræver normalt navn på den dataansvarlige: sig til, om dit navn må stå der.
 - Du trykker selv på **Submit for Review**.
 
 ## 8. Lofter på udgifter
