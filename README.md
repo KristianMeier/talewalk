@@ -4,7 +4,7 @@
 
 > **AI tells the story. A rules engine keeps score.**
 
-Website: https://www.talewalkhabits.app · Status: not in the App Store yet, see [KRISTIAN-TODO.md](KRISTIAN-TODO.md).
+Website: https://www.talewalkhabits.app · Try it with username `demo`, password `demo`. Status: not in the App Store yet, see [KRISTIAN-TODO.md](KRISTIAN-TODO.md).
 
 <!-- GIF (check off → the companion walks → the chapter) and the App Store link go here when they exist. -->
 

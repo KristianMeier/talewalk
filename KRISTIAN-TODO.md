@@ -1,13 +1,14 @@
 # KRISTIAN-TODO
 
-## Status (30. nov. 2026)
+## Status (30. nov. 2026, aften)
 
-- **Færdigt og testet automatisk:** regelmotor, server (login, gæst, vaner, AI, eksport, sletning), AI-evals, webside.
-- **Live:** serveren på `https://talewalk-api.vercel.app` og websiden på `https://www.talewalkhabits.app`.
-- **Bygget:** hele appen til V1, inkl. widget, stemme, påmindelser og kort.
-- **IKKE testet på en rigtig telefon:** alt. Især mikrofon og stemme, widget, notifikationer, haptik, VoiceOver, 60 fps på en ældre iPhone og ældste iOS.
-- **Kan ikke testes før du har lavet nøglerne:** Apple-login, Google-login og mail med kode.
-- **Ikke i TestFlight og ikke i App Store.** Det kræver punkt 1–5 herunder.
+- **Live:** server `https://talewalk-api.vercel.app`, webside `https://www.talewalkhabits.app`. Login til prøve: **demo / demo** (Fortsæt med email → Log ind).
+- **Testet automatisk:** 87 tests af regler og tekster, 65 af serveren, 32 af appen. Hele forløbet kørt i iPhone-simulator på dansk og engelsk, lyst og mørkt (onboarding, afkrydsning, kort, kapitel, rapportér, samtykke, slet alt, log ud). Lighthouse 95–100.
+- **AI-evals** (0,17 af 5 USD brugt): alle bestået undtagen friske stemme-cases (1 af 14 forkert: "Please mark reading as done").
+- **Kun startet, ikke gennemprøvet:** iPad (startskærm vises), største tekststørrelse (kun velkomst set; overskriften er rettet bagefter, men ikke set igen).
+- **Ikke testet overhovedet:** rigtig telefon, mikrofon og dansk tale, widget på skærmen, notifikationer, haptik, VoiceOver, 60 fps, iOS 16.4 (laveste version i buildet), Apple-/Google-login, mail med kode, gæst → konto i simulator (kun i server-tests).
+- **GitHubs gratis minutter ser ud til at være brugt op** (ca. 196 macOS-minutter i dag, de tæller ti gange). De nulstilles normalt den 1. i måneden. De sidste ændringer (tekststørrelse, skærmbilleder på siden) er kun testet lokalt. Aktivér ikke betaling.
+- **Ikke i TestFlight og ikke i App Store.** Det kræver punkt 1–5.
 
 Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den er ikke med i git).
 Når du har udfyldt noget i `.env`, så skriv "nøglerne er klar", så lægger Claude dem på Vercel og bygger videre.
