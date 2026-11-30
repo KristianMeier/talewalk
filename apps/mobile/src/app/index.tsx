@@ -2,10 +2,16 @@ import { Canvas, Circle } from '@shopify/react-native-skia';
 import { APP_NAME } from '@talewalk/shared';
 import * as Application from 'expo-application';
 import { StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { widgetSink } from '@/widgets/sink';
+import { emptyWidgetProps } from '@/widgets/widget-data';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 export default function Start() {
+  useEffect(() => {
+    widgetSink.snapshot(emptyWidgetProps({ title: 'Talewalk', empty: 'Talewalk' }));
+  }, []);
   return (
     <GestureHandlerRootView style={styles.root}>
       <Canvas style={styles.canvas}>

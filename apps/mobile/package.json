@@ -13,6 +13,7 @@
     "eas-build-pre-install": "npm install -g npm@11.17.0"
   },
   "dependencies": {
+    "@expo/ui": "~58.0.30",
     "@shopify/react-native-skia": "2.14.0",
     "expo": "~58.1.0",
     "expo-application": "~58.1.2",
@@ -22,6 +23,7 @@
     "expo-router": "~58.0.33",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
+    "expo-widgets": "~58.0.30",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
