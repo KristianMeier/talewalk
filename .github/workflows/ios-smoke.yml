@@ -9,7 +9,7 @@ on:
         default: false
       flow:
         description: Maestro flow in apps/mobile/.maestro (without .yaml)
-        default: smoke
+        default: full
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 60
     env:
       EXPO_PUBLIC_DIAGNOSTICS: '1'
+      EXPO_PUBLIC_API_URL: http://localhost:3917
+      MOCK_AI: 'true'
       EXPO_PUBLIC_TEST_CRASH: ${{ inputs.crash_test && '1' || '0' }}
       FLOW: ${{ inputs.crash_test && 'crash' || inputs.flow }}
       MAESTRO_CLI_NO_ANALYTICS: '1'
@@ -48,6 +50,12 @@ jobs:
             -sdk iphonesimulator -arch arm64 ONLY_ACTIVE_ARCH=YES \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO > ../xcodebuild.log 2>&1 \
             || { grep -E "error:|\*\* BUILD" ../xcodebuild.log | tail -40; exit 1; }
+      - name: Start the API
+        run: |
+          npm ci
+          mkdir -p out
+          (cd apps/api && nohup node --conditions=@talewalk/source --import tsx test/e2e-server.ts > ../../out/api.log 2>&1 &)
+          for i in $(seq 1 30); do curl -fs http://localhost:3917/api/health && break; sleep 1; done
       - name: Start in the simulator
         run: |
           mkdir -p out

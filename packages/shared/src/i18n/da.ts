@@ -19,7 +19,7 @@ export const da: Texts = {
     loading: 'Henter',
     errorTitle: 'Noget gik galt',
     errorText: 'Din rejse er i god behold. Prøv igen, eller luk Talewalk, og åbn den igen.',
-    contact: 'support@talewalk.app',
+    contact: 'kristiankassoemeier@gmail.com',
   },
   tabs: { today: 'I dag', journey: 'Rejse', profile: 'Profil' },
   welcome: {
@@ -444,7 +444,7 @@ export const da: Texts = {
     sections: [
       [
         'Hvem har ansvaret',
-        'Talewalk er lavet af en privat udvikler i Danmark. Skriv til support@talewalk.app om alt på denne side.',
+        'Talewalk er lavet af en privat udvikler i Danmark. Skriv til kristiankassoemeier@gmail.com om alt på denne side.',
       ],
       [
         'Hvad der gemmes',

@@ -17,7 +17,7 @@ export const en = {
     loading: 'Loading',
     errorTitle: 'Something went wrong',
     errorText: 'Your journey is safe. Try again, or close Talewalk and open it again.',
-    contact: 'support@talewalk.app',
+    contact: 'kristiankassoemeier@gmail.com',
   },
   tabs: { today: 'Today', journey: 'Journey', profile: 'Profile' },
   welcome: {
@@ -439,7 +439,7 @@ export const en = {
     sections: [
       [
         'Who is responsible',
-        'Talewalk is made by a private developer in Denmark. Write to support@talewalk.app about anything on this page.',
+        'Talewalk is made by a private developer in Denmark. Write to kristiankassoemeier@gmail.com about anything on this page.',
       ],
       [
         'What is saved',

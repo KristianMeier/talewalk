@@ -2,5 +2,7 @@ appId: app.talewalk
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: 'Build .*'
+    visible:
+      id: guest
     timeout: 60000
+- takeScreenshot: out/01-welcome

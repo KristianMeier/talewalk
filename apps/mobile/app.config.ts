@@ -182,5 +182,13 @@ export function addWidgetPrivacyManifest(project: XcodeProject): void {
   phase.files.push({ value: buildFile, comment: `${name} in Resources` });
 }
 
+/** expo-notifications adds the push entitlement; Talewalk only has local notifications. */
+export function withoutPush(config: ExpoConfig): ExpoConfig {
+  return withEntitlementsPlist(config, (c) => {
+    delete c.modResults['aps-environment'];
+    return c;
+  });
+}
+
 export default ({ config }: ConfigContext): ExpoConfig =>
-  withWidgetCompliance(withSocialLogin(config as ExpoConfig, process.env));
+  withoutPush(withWidgetCompliance(withSocialLogin(config as ExpoConfig, process.env)));

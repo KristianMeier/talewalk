@@ -117,10 +117,29 @@
             }
           ]
         }
-      ]
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Talewalk uses the microphone when you tap to say which habits you have done. The recording is sent to ElevenLabs to become text and is not saved by Talewalk.",
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "locales": {
+      "en": "./locales/en.json",
+      "da": "./locales/da.json"
     }
   }
 }

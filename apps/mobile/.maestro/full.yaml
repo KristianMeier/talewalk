@@ -1,0 +1,136 @@
+# onboarding → create a habit → check off → map → chapter → settings → delete everything
+appId: app.talewalk
+---
+- launchApp:
+    clearKeychain: true
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: guest
+    timeout: 60000
+- takeScreenshot: out/01-welcome
+- scrollUntilVisible:
+    element:
+      id: age
+- tapOn:
+    id: age
+- scrollUntilVisible:
+    element:
+      id: guest
+- tapOn:
+    id: guest
+- extendedWaitUntil:
+    visible: 'Prologue'
+    timeout: 30000
+- takeScreenshot: out/02-prologue
+- scrollUntilVisible:
+    element:
+      id: next
+- tapOn:
+    id: next
+- waitForAnimationToEnd
+- tapOn:
+    id: character-owl
+- takeScreenshot: out/03-companion
+- scrollUntilVisible:
+    element:
+      id: next
+- tapOn:
+    id: next
+- extendedWaitUntil:
+    visible: 'Choose 1–3 small habits'
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: template-Read one page
+- tapOn:
+    id: template-Read one page
+- takeScreenshot: out/04-habits
+- scrollUntilVisible:
+    element:
+      id: next
+    direction: UP
+- tapOn:
+    id: next
+- scrollUntilVisible:
+    element:
+      id: no-reminders
+- takeScreenshot: out/05-reminders
+- tapOn:
+    id: no-reminders
+- extendedWaitUntil:
+    visible:
+      id: habit-Read one page
+    timeout: 30000
+- takeScreenshot: out/06-today
+- tapOn:
+    id: new-habit
+- extendedWaitUntil:
+    visible:
+      id: habit-name
+    timeout: 10000
+- tapOn:
+    id: habit-name
+- inputText: Water the plants
+- takeScreenshot: out/07-habit
+- scrollUntilVisible:
+    element:
+      id: save
+- tapOn:
+    id: save
+- extendedWaitUntil:
+    visible:
+      id: habit-Water the plants
+    timeout: 20000
+- tapOn:
+    id: habit-Read one page
+- extendedWaitUntil:
+    visible:
+      id: celebrate-done
+    timeout: 20000
+- takeScreenshot: out/08-celebrate
+- tapOn:
+    id: celebrate-done
+- waitForAnimationToEnd
+- takeScreenshot: out/09-checked
+- tapOn: 'Journey'
+- waitForAnimationToEnd
+- takeScreenshot: out/10-journey
+- swipe:
+    start: 50%, 85%
+    end: 50%, 30%
+- waitForAnimationToEnd
+- takeScreenshot: out/11-map
+- tapOn: 'Profile'
+- waitForAnimationToEnd
+- takeScreenshot: out/12-profile
+- tapOn:
+    id: settings
+- waitForAnimationToEnd
+- takeScreenshot: out/13-settings
+- scrollUntilVisible:
+    element:
+      id: switch-ai
+- tapOn:
+    id: switch-ai
+- extendedWaitUntil:
+    visible: 'May AI help tell your story?'
+    timeout: 10000
+- takeScreenshot: out/14-consent
+- scrollUntilVisible:
+    element:
+      id: consent-yes
+- tapOn:
+    id: consent-yes
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: delete-account
+- tapOn:
+    id: delete-account
+- tapOn: 'Delete'
+- extendedWaitUntil:
+    visible:
+      id: guest
+    timeout: 20000
+- takeScreenshot: out/15-deleted

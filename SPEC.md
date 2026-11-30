@@ -83,7 +83,7 @@ Ingen straf. Missede dage nulstiller ikke noget – du får en **comeback-quest*
 | Spil-lag: små animationer | **Reanimated** + `expo-haptics` | Afkrydsning ("pop"), dagens ring, XP-bar, overgange. Respektér "Reducer bevægelse" (vis stillbilleder i stedet for animationer). |
 | Widget | **`expo-widgets`** (iOS hjemme- og låseskærm) | Native funktion = styrker 4.2. **Aldrig `null` i widget-props** (udelad feltet – den sandsynlige årsag til Mundfulds crash ved start). Widget-modulet fanger selv sine fejl; try/catch rundt om `require()` virker ikke i Metro. Personlige tal på låseskærmen får `privacySensitive()`. |
 | Påmindelser | `expo-notifications` (kun lokale notifikationer i V1) | Ingen push-server i V1. |
-| Backend | **Express + TypeScript på Vercel** (region `fra1`), eget projekt, fx `talewalk-api` | **Adresse: start på projektets `*.vercel.app`** (læs den rigtige adresse i CLI-outputtet; Vercel tilføjer en endelse, hvis navnet er optaget). Kristian køber `talewalk.app` 30. nov. Er `api.talewalk.app` koblet på før T0a's første build, bruges den i stedet. Adressen bages ind i hvert build (`EXPO_PUBLIC_API_URL`), så **`vercel.app`-adressen skal blive ved med at svare uden redirect**, når domænet kommer på. Kræves fordi Claude-nøglen aldrig må ligge i appen. Samme mønster som Mundfuld. |
+| Backend | **Express + TypeScript på Vercel** (region `fra1`), eget projekt, fx `talewalk-api` | **Adresse: start på projektets `*.vercel.app`** (læs den rigtige adresse i CLI-outputtet; Vercel tilføjer en endelse, hvis navnet er optaget). **Domænet er `talewalkhabits.app`** (købt hos Vercel 30. nov. 2026). `talewalk.app` ejes af en anden og må ikke stå noget sted i kode, tekster eller `trustedOrigins`. API-adressen er fortsat `talewalk-api.vercel.app`; `api.talewalkhabits.app` kan kobles på senere. Adressen bages ind i hvert build (`EXPO_PUBLIC_API_URL`), så **`vercel.app`-adressen skal blive ved med at svare uden redirect**, når domænet kommer på. Kræves fordi Claude-nøglen aldrig må ligge i appen. Samme mønster som Mundfuld. |
 | Database | **Neon Postgres (Frankfurt) + Drizzle ORM** | **To Neon-grene fra dag 1:** udvikling og produktion. |
 | Auth | **Better Auth** med **Sign in with Apple**, **Google** og **email + kodeord** (email bruges også til App Reviews testkonto) | Apple: systemets `AppleAuthenticationButton` (`expo-apple-authentication`). Google: native Google Sign-In (`@react-native-google-signin/google-signin`, kræver dev build) → ID-token til Better Auth. Apple 4.8 er opfyldt, fordi Sign in with Apple tilbydes sammen med Google. Kontokobling: **ingen automatisk sammenkobling** af konti med samme email (`disableImplicitLinking`), fordi email-konti ikke verificeres – ellers risiko for kontoovertagelse (lærdom fra Mundfuld). Apple sender kun navnet første gang → gem det med det samme; fallback = emailens lokale del. **Apple-token:** Kontosletning bør tilbagekalde brugerens Apple-token via Apples REST API, så gem refresh-tokenet krypteret ved login. Google/Apple-brugere opretter sig uden vores formular → serveren afviser alle andre kald med 403, til 16+ er bekræftet. Er Apple-login slået fra, fjernes dets entitlement fra buildet. **Glemt kodeord:** afsnit 3.2. Verificér alle API'er i docs. |
 | AI | **Claude API** med structured outputs. Model pr. opgave i env (`CLAUDE_MODEL_FAST`, `CLAUDE_MODEL_STORY`) – fx `claude-haiku-5-5` til vanedesigneren og `claude-sonnet-5-5` til kapitlerne | `output_config.format` + eksplicit `effort` (begge modeller understøtter det, tjekket 30. nov. 2026). Skemaet kan **ikke** håndhæve tekstlængde eller talgrænser – det tjekkes med Zod på serveren. Sonnet 5.5 afviser tvunget `tool_choice` og `temperature`. Genbrug Mundfulds `claude.ts`. |
@@ -107,7 +107,7 @@ Ingen straf. Missede dage nulstiller ikke noget – du får en **comeback-quest*
 
 **Grafik-assets:** Kort-illustrationer (SVG → Skia) og figurer laves originalt. Hvis Kristian ikke selv tegner: start med enkle geometriske former og farver (fungerer også som pladsholder-fri v1-stil), og hold assets i `apps/mobile/assets/game/` med en `LICENSES.md` for alt, der ikke er lavet selv. Ingen pladsholdergrafik i en build, der sendes til App Review (2.1).
 
-### 3.1 Websiden – talewalk.app (bevidst lille)
+### 3.1 Websiden – talewalkhabits.app (bevidst lille)
 
 **Kun en webside – ingen webapp.** Man kan ikke logge ind eller krydse vaner af på webben. Siden findes, fordi App Store Connect kræver en support- og en privatlivs-URL, og fordi den er det første en rekrutter ser.
 
@@ -117,7 +117,7 @@ Ingen straf. Missede dage nulstiller ikke noget – du får en **comeback-quest*
 - `/support` – kontakt-email og 3–5 spørgsmål (fx "hvordan sletter jeg min konto?").
 
 **Tech:** **Astro** (statisk, TypeScript) på Vercel. Grafik = skærmbilleder og én statisk SVG-illustration af kortet fra `packages/game-art`. Ingen animationer, ingen tracking, ingen cookies.
-Siden ligger på sin egen `*.vercel.app`-adresse, indtil domænet `talewalk.app` er købt. Domænet skal være på plads før T10 (mail, afsnit 3.2).
+Siden ligger på `talewalkhabits.app` (købt hos Vercel 30. nov. 2026; DNS styres hos Vercel). Kontakt-email i appen, i privatlivspolitikken og på `/support`: `kristiankassoemeier@gmail.com` (Kristians valg 30. nov. 2026). Domænet skal være verificeret hos Resend før T10 (mail, afsnit 3.2).
 
 **Krav:** Lighthouse ≥ 90 i alle fire kategorier. Byg den på én dag – den må ikke tage fokus fra appen.
 
@@ -129,7 +129,7 @@ Siden ligger på sin egen `*.vercel.app`-adresse, indtil domænet `talewalk.app`
 - `storeOTP: 'hashed'` (standard er ren tekst), 5 min. levetid, 3 forsøg, `disableSignUp: true`. Koden må **kun** bruges til nyt kodeord: spær pluginnets login-, verifikations- og skift-email-ruter.
 - Samme svar, uanset om emailen findes. Rate limit pr. email og IP, talt i databasen. Alle brugerens sessioner lukkes efter nyt kodeord. Koden og emailen logges aldrig.
 - Virker kun for email-konti; Google/Apple-brugere bruger deres egen knap.
-- **Mail: Resend** (gratis: 100 mails/dag, 3.000/md.). Uden eget domæne kan Resend kun sende til kontoejerens egen email → byg og test med den, og verificér domænet, når det er købt. **Skal virke for alle før T10.** Afsenderen injiceres; tests sender aldrig mail. Resend nævnes i privatlivspolitikken.
+- **Mail: Resend** (gratis: 100 mails/dag, 3.000/md.). Uden eget domæne kan Resend kun sende til kontoejerens egen email → byg og test med den, og verificér `talewalkhabits.app` (Gmail-adressen kan ikke være afsender). **Skal virke for alle før T10.** Afsenderen injiceres; tests sender aldrig mail. Resend nævnes i privatlivspolitikken.
 
 ### 3.3 Uden konto (gæst)
 
@@ -143,7 +143,7 @@ Siden ligger på sin egen `*.vercel.app`-adresse, indtil domænet `talewalk.app`
 talewalk/
 ├─ apps/
 │  ├─ mobile/      # Expo-appen (kun iOS)
-│  ├─ web/         # Astro-websiden talewalk.app (Vercel)
+│  ├─ web/         # Astro-websiden talewalkhabits.app (Vercel)
 │  └─ api/         # Express (Vercel)
 ├─ packages/
 │  ├─ shared/      # schemas, game engine, i18n
@@ -348,7 +348,7 @@ Serveren genberegner altid `game_state` med regelmotoren ud fra `checkins`, `day
 | Login | 4.8 | Google-login tilbydes kun sammen med Sign in with Apple, som står mindst lige så synligt. App Privacy-mærkaten nævner, at email/navn kan komme fra Apple eller Google (inkl. Apples private relay-adresse). |
 | Betaling | 3.1.1 | Ingen køb i V1. |
 | Alder | – | Svar ærligt i Apples aldersskema, og brug den beregnede grænse (en højere kan vælges, hvis App Store Connect tilbyder det). Er den lavere end appens 16+, står 16+ i beskrivelsen og review-noten. Appen beder brugeren bekræfte 16+ ved oprettelse – en konservativ grænse, så reglerne om børns samtykke (GDPR art. 8) ikke bliver relevante. Grænsen er 16+. |
-| Navn/ikon | 2.3 / 4.1 | "Talewalk" var ledigt i App Store (US + DK) 30. nov. 2026. Før T9: tjek domæne (`talewalk.app`/`.dk`) og varemærke (EUIPO eSearch, DKPTO), og **reservér navnet** ved at oprette appen i App Store Connect (kræver Kristian). Ikon og skærmbilleder må ikke ligne Tiny Trails. |
+| Navn/ikon | 2.3 / 4.1 | "Talewalk" var ledigt i App Store (US + DK) 30. nov. 2026. Før T9: tjek varemærke (EUIPO eSearch, DKPTO) – vigtigt, fordi en anden ejer `talewalk.app` –, og **reservér navnet** ved at oprette appen i App Store Connect (kræver Kristian). Ikon og skærmbilleder må ikke ligne Tiny Trails. |
 | **TestFlight til venner** | – | Venner inviteres som **eksterne testere** via et offentligt TestFlight-link. Den første eksterne build skal igennem Apples **Beta App Review** – behandl den som en mini-indsendelse (samme tjekliste). |
 | Webside-krav | 1.5 / 5.1.1 | App Store Connect kræver en **support-URL** og en **privatlivspolitik-URL** → `/support` og `/privacy` på websiden (afsnit 3.1). |
 
@@ -389,7 +389,7 @@ Hver milepæl: tests grønne, beslutninger i `docs/decisions/`, commit og push. 
 | T6 | Ugens kapitel + fallback + kapitel-bog + evals | Kapitel genereres fra mandag morgen; evals bestået |
 | T7 | Påmindelser + widget | Lokale notifikationer og widget virker på rigtig telefon |
 | T8 | i18n (da/en), tilgængelighed, tomme tilstande, polish | Hele appen på begge sprog; VoiceOver-gennemgang |
-| T9 | **Websiden** talewalk.app (afsnit 3.1): én forside, `/privacy`, `/support` – statisk, ingen animationer | Live på Vercel; Lighthouse ≥ 90; privacy/support-URL'er virker |
+| T9 | **Websiden** talewalkhabits.app (afsnit 3.1): én forside, `/privacy`, `/support` – statisk, ingen animationer | Live på Vercel; Lighthouse ≥ 90; privacy/support-URL'er virker |
 | T10 | **Første TestFlight** (hele V1): Kristian logger ind hos Apple én gang, alle extensions og rettigheder er på plads. Først intern test på Kristians telefon, så eksterne testere (Beta App Review) | De ti punkter i afsnit 0 afprøvet på telefon; venner tester; fejl rettet |
 | T11 | Butikstekster, skærmbilleder, privatlivsmærkater, review-konto, indsendelse | **Godkendt i App Store** |
 | T12 | README (engelsk) med arkitektur, regelmotor, evals, skærmbilleder, App Store-link | Klar til jobsamtale |
@@ -429,7 +429,7 @@ Hver milepæl: tests grønne, beslutninger i `docs/decisions/`, commit og push. 
 ## 16. Arbejdsregler for Claude Code
 
 ### 16.1 Kort fortalt
-Gamificeret vane-app **kun til iOS (iPhone)** + en lille statisk webside (talewalk.app). Dine vaner bliver til en rejse over et kort, og en AI-spilmester skriver ugens kapitel ud fra det, du faktisk har gjort. **AI'en fortæller historien – regelmotoren giver pointene.**
+Gamificeret vane-app **kun til iOS (iPhone)** + en lille statisk webside (talewalkhabits.app). Dine vaner bliver til en rejse over et kort, og en AI-spilmester skriver ugens kapitel ud fra det, du faktisk har gjort. **AI'en fortæller historien – regelmotoren giver pointene.**
 
 **Stack:** Expo (nyeste stabile SDK, kun iOS) + Expo Router (Native Tabs) i `apps/mobile` · spil-lag: React Native Skia (kort, figurer og fejringer), Reanimated (små animationer) · statisk Astro-webside i `apps/web` (forside, /privacy, /support – ingen webapp) · Express + TypeScript på Vercel (`fra1`) i `apps/api` · Neon Postgres + Drizzle · Better Auth (Apple, Google, email) · Claude API (structured outputs) · `packages/shared` (Zod-schemas, regelmotor, i18n da/en) · `packages/game-art` (SVG, figurer, farvetokens).
 
@@ -469,7 +469,7 @@ Gamificeret vane-app **kun til iOS (iPhone)** + en lille statisk webside (talewa
 - Byg ingen beta-features. Idéer skrives i `docs/ideas.md` (Mundfuld byggede en række, og næsten alle blev slukket i App Store-buildet).
 - Parallelle agenter: hver sin worktree i `.worktrees/`, hver sine filer, og migrationsnumre aftalt på forhånd.
 - Talewalk har sit **eget git-repo**. Mappen over det hører til et andet repo og må aldrig bruges til commits.
-- **Genbrug fra Mundfuld:** se 16.8. Database, `AUTH_SECRET` og bundle id er altid nye. Bundle id: `app.talewalk` (kan ikke ændres efter første upload; kræver ikke, at domænet er købt).
+- **Genbrug fra Mundfuld:** se 16.8. Database, `AUTH_SECRET` og bundle id er altid nye. Bundle id: `app.talewalk` (kan ikke ændres efter første upload; kræver ikke, at man ejer `talewalk.app`).
 - Kode, commits og README på engelsk. UI-tekster i `packages/shared/src/i18n/{da,en}.ts`. Svar til Kristian på dansk.
 
 ### 16.7 Før start
@@ -490,7 +490,7 @@ Læg `KRISTIAN-TODO.md` i roden som det første: konti, nøgler og domæne, sort
 | Sign in with Apple-nøgle (`.p8`, Key ID, Team ID) | ikke i Mundfulds lokale filer | Laves af Kristian før T10 (bruges til at tilbagekalde tokens); bygges med mock indtil da |
 | Google-login | ikke i Mundfulds lokale filer | Google Cloud-projekt og klient-id'er laves af Kristian før T10; bygges med mock indtil da |
 | Neon | via Vercel-CLI | Nyt projekt med to grene (udvikling/produktion). `vercel.cmd integration add neon` findes; vælg gratisplanen. Kræver den accept i browseren → `KRISTIAN-TODO.md`, og brug PGlite imens |
-| Resend | – | Ny konto før T2, domæne før T10 |
+| Resend | – | Ny konto før T2, domænet `talewalkhabits.app` verificeret før T10 |
 | GitHub, Vercel | CLI-login på PC'en | Samme konti, nyt repo og nye projekter |
 | TestFlight-workflow, Node/npm-pin, `.easignore`, `fatal-errors.ts` | Mundfuld-repoet | Kopiér og ret. Mundfuld-mappen beholdes, til Talewalk er færdig. Aldrig Mundfulds bundle id, `ascAppId` eller projekt-id |
 
