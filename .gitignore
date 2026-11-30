@@ -16,7 +16,7 @@ coverage/
 .worktrees/
 .claude/
 *.tsbuildinfo
-public/
+/public/
 expo-env.d.ts
 .astro/
 

@@ -1,0 +1,8 @@
+// Deploys the built site (dist/) as its own Vercel project: the repo root belongs to the API project.
+import { execSync } from 'node:child_process';
+import { copyFileSync } from 'node:fs';
+
+copyFileSync('vercel.json', 'dist/vercel.json');
+const run = (cmd) => execSync(cmd, { cwd: 'dist', stdio: 'inherit' });
+run('vercel.cmd link --yes --project talewalk-web');
+run('vercel.cmd deploy --prod --yes');

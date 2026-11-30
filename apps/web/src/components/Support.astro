@@ -1,0 +1,16 @@
+---
+import { type Locale, texts } from '@talewalk/shared';
+import { copy } from '../copy';
+import Page from '../layouts/Page.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = copy[locale];
+const mail = texts[locale].common.contact;
+---
+<Page locale={locale} path="/support" title={`${c.supportTitle} – Talewalk`}>
+  <article class="prose">
+    <h1>{c.supportTitle}</h1>
+    <p>{c.supportText} <a href={`mailto:${mail}`}>{mail}</a></p>
+    {c.faq.map(([q, a]) => <><h2>{q}</h2><p>{a}</p></>)}
+  </article>
+</Page>

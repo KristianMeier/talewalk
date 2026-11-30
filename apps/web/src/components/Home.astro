@@ -1,0 +1,53 @@
+---
+import { existsSync } from 'node:fs';
+import { mapSvg, MAP } from '@talewalk/game-art';
+import { type Locale, texts } from '@talewalk/shared';
+import { copy, TESTFLIGHT_URL } from '../copy';
+import Page from '../layouts/Page.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = copy[locale];
+const t = texts[locale];
+const map = mapSvg({ stage: 60, y: 0, height: 1100, label: c.map });
+const shots = c.shots.map((alt, i) => ({ alt, file: `/shots/${locale}-${i + 1}.webp` })).filter((s) => existsSync(`public${s.file}`));
+---
+<Page locale={locale} path="" title={`Talewalk – ${t.welcome.tagline}`}>
+  <section class="hero">
+    <div>
+      <h1>{t.welcome.tagline}</h1>
+      <p class="line">{c.line}</p>
+      <p>{c.intro}</p>
+      {TESTFLIGHT_URL ? <p><a class="cta" href={TESTFLIGHT_URL}>{c.testflight}</a></p> : <p class="soon">{c.soon}</p>}
+    </div>
+    <div class="map" set:html={map} />
+  </section>
+  <section class="points">
+    {c.points.map(([title, text]) => (
+      <div><h2>{title}</h2><p>{text}</p></div>
+    ))}
+  </section>
+  {shots.length ? (
+    <section class="shots">
+      {shots.map((s) => <img src={s.file} alt={s.alt} width="390" height="848" loading="lazy" decoding="async" />)}
+    </section>
+  ) : null}
+</Page>
+
+<style>
+  .hero { display: grid; gap: 40px; align-items: center; padding: 24px 0 64px; }
+  .hero > div:first-child { display: grid; gap: 18px; }
+  .line { font-size: 1.25rem; font-weight: 700; }
+  .cta { display: inline-block; padding: 14px 26px; border-radius: 999px; background: var(--link); color: var(--bg); text-decoration: none; font-weight: 700; }
+  .soon { font-weight: 700; color: var(--link); }
+  .map { border-radius: 28px; overflow: hidden; background: var(--sea); aspect-ratio: 10 / 11; }
+  .map :global(svg) { display: block; width: 100%; height: 100%; }
+  .points { display: grid; gap: 36px; padding: 40px 0; border-top: 2px dotted var(--sun); }
+  .points div { display: grid; gap: 8px; align-content: start; }
+  .shots { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); padding: 40px 0; justify-items: center; }
+  .shots img { width: 100%; max-width: 300px; height: auto; border-radius: 34px; border: 1px solid color-mix(in srgb, var(--text) 15%, transparent); }
+  @media (min-width: 800px) {
+    .hero { grid-template-columns: 1.1fr 1fr; }
+    .points { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

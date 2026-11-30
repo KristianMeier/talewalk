@@ -1,0 +1,57 @@
+---
+import { APP_NAME, type Locale } from '@talewalk/shared';
+import { BRAND } from '@talewalk/game-art';
+import { copy } from '../copy';
+
+interface Props { locale: Locale; path: string; title: string }
+const { locale, path, title } = Astro.props;
+const c = copy[locale];
+const link = (l: Locale, p: string) => (l === 'en' ? p || '/' : `/da${p}`);
+const other: Locale = locale === 'en' ? 'da' : 'en';
+const vars = `--night:${BRAND.night};--sun:${BRAND.sun};--chalk:${BRAND.chalk};--coral:${BRAND.coral};--sea:${BRAND.sea}`;
+---
+<!doctype html>
+<html lang={locale} style={vars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={c.description} />
+    <link rel="canonical" href={new URL(link(locale, path), Astro.site)} />
+    <link rel="alternate" hreflang={other} href={new URL(link(other, path), Astro.site)} />
+    <link rel="icon" href="/icon.png" type="image/png" />
+    <meta name="theme-color" content={BRAND.night} />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={link(locale, '')}>{APP_NAME}</a>
+      <a href={link(other, path)} lang={other} hreflang={other}>{c.other}</a>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <a href={link(locale, '/privacy')}>{c.privacy}</a>
+      <a href={link(locale, '/support')}>{c.support}</a>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root { --bg: #fbf6ea; --text: #1d2b2d; --muted: #52635f; --card: #fff; --link: #1f6a68; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #10221f; --text: #f4ecdc; --muted: #b3c4bd; --card: #18312d; --link: #7fd0c3; }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 18px/1.6 ui-rounded, system-ui, sans-serif; }
+  a { color: var(--link); }
+  header, footer { max-width: 1060px; margin: auto; padding: 20px; display: flex; gap: 24px; justify-content: space-between; }
+  footer { justify-content: flex-start; padding-block: 48px; }
+  header a, footer a { display: inline-block; padding: 8px 0; }
+  .brand { font-weight: 800; text-decoration: none; color: inherit; }
+  main { max-width: 1060px; margin: auto; padding: 0 20px; }
+  h1, h2 { line-height: 1.15; text-wrap: balance; font-family: Georgia, 'Times New Roman', serif; }
+  h1 { font-size: clamp(2.6rem, 8vw, 4.4rem); }
+  h2 { font-size: 1.5rem; }
+  .prose { max-width: 68ch; }
+  .prose h2 { margin: 32px 0 8px; }
+  .muted { color: var(--muted); }
+</style>
