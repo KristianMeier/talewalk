@@ -1,0 +1,20 @@
+# Builds the iPhone app on Expo's servers and sends it to TestFlight. Needs ONE interactive iOS
+# build first (Apple login + 2FA by Kristian) and submit.production.ios.ascAppId in eas.json.
+# Run in the background, without a timeout (the upload can take more than 10 minutes):
+#   npx.cmd eas-cli@latest workflow:run .eas/workflows/testflight.yml
+name: TestFlight
+
+jobs:
+  build_ios:
+    name: Build the iPhone app
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  submit_ios:
+    name: Send it to TestFlight
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}

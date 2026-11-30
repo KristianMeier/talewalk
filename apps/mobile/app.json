@@ -140,6 +140,12 @@
     "locales": {
       "en": "./locales/en.json",
       "da": "./locales/da.json"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8907fd2f-3fed-4b74-849b-2822dd786867"
+      }
+    },
+    "owner": "kristianmeier"
   }
 }
