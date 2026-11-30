@@ -248,8 +248,6 @@ export const aiRequests = pgTable(
     scribeSeconds: real('scribe_seconds'),
     latencyMs: integer('latency_ms'),
     status: text('status').notNull(),
-    /** Guests only: HMAC of IP + date, for the per-IP limit. Useless after that day. */
-    ipKey: text('ip_key'),
     isGuest: boolean('is_guest').default(false).notNull(),
     createdAt: created(),
   },

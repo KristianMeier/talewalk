@@ -22,11 +22,12 @@ import {
   useState,
 } from 'react';
 import { AppState, Appearance } from 'react-native';
-import { type Api, ApiError, createApi, type SocialToken } from '@/lib/api';
+import { type Api, ApiError, type Capture, createApi, type SocialToken } from '@/lib/api';
 import { API_URL } from '@/lib/config';
 import { enqueue, flush, type Queue, sameCheckin, withQueue } from '@/lib/queue';
+import { removeExport } from '@/lib/export-file';
 import { syncReminders } from '@/lib/reminders';
-import { readJson, removeJson, sessionStore, writeJson } from '@/lib/storage';
+import { pendingStore, readJson, removeJson, sessionStore, writeJson } from '@/lib/storage';
 import { widgetSink } from '@/widgets/sink';
 import { emptyWidgetProps, type WidgetTexts, widgetTimeline } from '@/widgets/widget-data';
 
@@ -70,6 +71,9 @@ function useAppState() {
   const t = texts[locale];
 
   const cookie = useRef<string | null>(null);
+  const generation = useRef(0);
+  /** The account a guest is moving to (also in the Keychain while the move is in doubt). */
+  const account = useRef<string | null>(null);
   const queueRef = useRef<Queue>([]);
   const flushing = useRef<Promise<void> | null>(null);
   const chapterDay = useRef('');
@@ -83,9 +87,15 @@ function useAppState() {
   }, []);
 
   const clearLocal = useCallback(async () => {
+    generation.current += 1;
     cookie.current = null;
+    account.current = null;
     await sessionStore.clear();
+    await pendingStore.clear();
     removeJson('cache');
+    removeJson('onboarding');
+    removeJson('seen-stage');
+    removeExport();
     setQueue([]);
     setProfile(null);
     setUser(null);
@@ -98,6 +108,7 @@ function useAppState() {
     await syncReminders(false, [], t);
     setStatus('signedOut');
   }, [setQueue, t]);
+  const lostSession = useRef<() => Promise<void>>(async () => undefined);
   const clearRef = useRef(clearLocal);
   clearRef.current = clearLocal;
 
@@ -110,7 +121,8 @@ function useAppState() {
           cookie.current = c;
           await sessionStore.set(c);
         },
-        onUnauthorized: () => void clearRef.current(),
+        onUnauthorized: () => void lostSession.current(),
+        generation: () => generation.current,
       }),
     [],
   );
@@ -183,24 +195,28 @@ function useAppState() {
         setStatus('age');
         return;
       }
-      if (!p.profile) {
+      // Half-done onboarding is taken up again, also after the app was closed.
+      if (!p.profile || readJson<boolean>('onboarding')) {
+        setProfile(p.profile);
         setStatus('onboarding');
         return;
       }
       let current = p.profile;
+      // Before the time zone: check-ins made elsewhere are judged by the zone they were made in.
+      await flushQueue();
       if (current.timezone !== zone() || current.locale !== locale) {
         current = await api.saveProfile({ timezone: zone(), locale });
       }
       setProfile(current);
-      await flushQueue();
       takeGame(await api.game(), level.current !== null);
       setOffline(queueRef.current.length > 0);
       setStatus('ready');
       void loadChapters(date);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) return;
+      if (err instanceof ApiError && (err.status === 401 || err.code === 'STALE')) return;
       setOffline(true);
-      setStatus((s) => (s === 'loading' ? 'unreachable' : s));
+      // Never back to Welcome with a working session, and never out of a screen that works offline.
+      setStatus((s) => (s === 'ready' || s === 'onboarding' ? s : 'unreachable'));
     }
   }, [api, flushQueue, loadChapters, locale, takeGame]);
   const refreshRef = useRef(refresh);
@@ -318,75 +334,96 @@ function useAppState() {
     [saveProfile],
   );
 
-  const reload = useCallback(async () => takeGame(await api.game(), false), [api, takeGame]);
+  const reload = useCallback(async () => {
+    try {
+      takeGame(await api.game(), false);
+    } catch {
+      // The write is done; the next refresh shows it.
+    }
+  }, [api, takeGame]);
+
+  /** Makes another session the active one. */
+  const adopt = useCallback(async (c: string) => {
+    generation.current += 1;
+    cookie.current = c;
+    account.current = null;
+    chapterDay.current = '';
+    level.current = null;
+    await sessionStore.set(c);
+    await pendingStore.clear();
+    removeJson('cache');
+    setChapters([]);
+    await refreshRef.current();
+  }, []);
+
+  /** A 401: either the move to an account went through after all, or the session is over. */
+  lostSession.current = async () => {
+    const pending = account.current ?? (await pendingStore.get());
+    if (pending && pending !== cookie.current) await adopt(pending);
+    else await clearRef.current();
+  };
+
+  /** Guest → account, after the account has signed in. The guest is active until this succeeds. */
+  const finishUpgrade = useCallback(
+    async (keep?: 'guest' | 'account'): Promise<'done' | 'choose'> => {
+      const guest = cookie.current;
+      const to = account.current;
+      if (!guest || !to) return 'done';
+      try {
+        // This person has confirmed 16+ as a guest; a new Apple/Google account has not yet.
+        await api.confirmAge(to);
+        await pendingStore.set(to);
+        await api.upgrade(to, guest, keep);
+      } catch (err) {
+        if (err instanceof ApiError && err.code === 'CHOOSE_JOURNEY') {
+          await pendingStore.clear();
+          return 'choose';
+        }
+        // No clear answer: the guest's session tells whether it was moved. Without a connection
+        // the pending account stays in the Keychain and is taken up on the next 401.
+        const unclear = err instanceof ApiError && (err.status === 0 || err.status >= 500);
+        if (!unclear) await pendingStore.clear();
+        if (!unclear || (await api.alive(guest))) throw err;
+      }
+      await adopt(to);
+      return 'done';
+    },
+    [adopt, api],
+  );
+
+  const cancelUpgrade = useCallback(async () => {
+    const to = account.current;
+    account.current = null;
+    // Kept when the move is in doubt (see above).
+    if (to && !(await pendingStore.get())) api.signOutCookie(to).catch(() => undefined);
+  }, [api]);
 
   /** Runs a sign-in. From a guest, the journey then moves to the account it signed in to. */
   const authenticate = useCallback(
     async (
-      signIn: () => Promise<unknown>,
+      signIn: (capture?: Capture) => Promise<unknown>,
       opts: { upgrade?: boolean; code?: string } = {},
     ): Promise<'done' | 'choose'> => {
-      const guestCookie = opts.upgrade ? cookie.current : null;
-      if (guestCookie) await flushQueue();
-      // The guest's cookie must not be sent along, or the new session could be mixed with it.
-      if (guestCookie) cookie.current = null;
-      try {
-        await signIn();
-        if (!cookie.current) throw new ApiError(0, 'NO_SESSION');
-      } catch (err) {
-        if (guestCookie) {
-          cookie.current = guestCookie;
-          await sessionStore.set(guestCookie);
-        }
-        throw err;
-      }
-      if (opts.code) await api.sendAppleCode(opts.code).catch(() => undefined);
-      if (guestCookie) {
-        pendingGuest.current = guestCookie;
+      if (opts.upgrade && cookie.current) {
+        await flushQueue();
+        account.current = null;
+        await signIn((c) => {
+          account.current = c;
+        });
+        const to = account.current as string | null;
+        if (!to) throw new ApiError(0, 'NO_SESSION');
+        if (opts.code) await api.sendAppleCode(opts.code, to).catch(() => undefined);
         return finishUpgrade();
       }
+      generation.current += 1;
+      await signIn();
+      if (!cookie.current) throw new ApiError(0, 'NO_SESSION');
+      if (opts.code) await api.sendAppleCode(opts.code).catch(() => undefined);
       await refreshRef.current();
       return 'done';
     },
-    // finishUpgrade and pendingGuest are stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [api, flushQueue],
+    [api, finishUpgrade, flushQueue],
   );
-
-  const pendingGuest = useRef<string | null>(null);
-  const finishUpgrade = useCallback(
-    async (keep?: 'guest' | 'account'): Promise<'done' | 'choose'> => {
-      const guestCookie = pendingGuest.current;
-      if (!guestCookie) return 'done';
-      try {
-        // A new Apple/Google account has not confirmed 16+ yet, but this person has (as a guest).
-        await api.confirmAge();
-        await api.upgrade(guestCookie, keep);
-      } catch (err) {
-        if (err instanceof ApiError && err.code === 'CHOOSE_JOURNEY') return 'choose';
-        // Nothing has moved: go back to the guest, so nothing is lost.
-        await cancelUpgrade();
-        throw err;
-      }
-      pendingGuest.current = null;
-      chapterDay.current = '';
-      level.current = null;
-      await refreshRef.current();
-      return 'done';
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [api],
-  );
-
-  const cancelUpgrade = useCallback(async () => {
-    const guestCookie = pendingGuest.current;
-    if (!guestCookie) return;
-    pendingGuest.current = null;
-    const account = cookie.current;
-    cookie.current = guestCookie;
-    await sessionStore.set(guestCookie);
-    if (account) api.signOutCookie(account).catch(() => undefined);
-  }, [api]);
 
   const signOut = useCallback(async () => {
     await api.signOut().catch(() => undefined);
@@ -432,19 +469,21 @@ function useAppState() {
     startGuest: useCallback(() => authenticate(() => api.guest()), [api, authenticate]),
     social: useCallback(
       (provider: 'apple' | 'google', token: SocialToken, upgrade: boolean) =>
-        authenticate(() => api.signInSocial(provider, token), {
+        authenticate((capture) => api.signInSocial(provider, token, capture), {
           upgrade,
           ...(token.code ? { code: token.code } : {}),
         }),
       [api, authenticate],
     ),
     saveHabit: useCallback(
-      async (id: string | null, input: HabitInput) => {
+      async (id: string | null, input: HabitInput, newId: string) => {
+        // First what was checked off before the change, or it could be refused.
+        await flushQueue();
         if (id) await api.updateHabit(id, input);
-        else await api.createHabit(input);
+        else await api.createHabit({ ...input, id: newId });
         await reload();
       },
-      [api, reload],
+      [api, flushQueue, reload],
     ),
     deleteHabit: useCallback(
       async (id: string) => {

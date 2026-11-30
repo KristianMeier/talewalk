@@ -332,7 +332,76 @@ describe('profile', () => {
   });
 });
 
+describe('logs', () => {
+  it('never hold an email, also when the database fails', async () => {
+    const broken = await createTestApp();
+    await broken.close();
+    const out: string[] = [];
+    const spies = (['error', 'warn', 'log', 'info'] as const).map((m) =>
+      vi
+        .spyOn(console, m)
+        .mockImplementation(
+          (...a: unknown[]) =>
+            void out.push(
+              a
+                .map((x) =>
+                  x instanceof Error
+                    ? `${x.stack} ${JSON.stringify(x)}`
+                    : typeof x === 'object'
+                      ? JSON.stringify(x)
+                      : String(x),
+                )
+                .join(' '),
+            ),
+        ),
+    );
+    for (const path of ['/sign-in/email', '/sign-up/email', '/email-otp/request-password-reset']) {
+      const res = await request(broken.app)
+        .post(`/api/auth${path}`)
+        .set('Origin', ORIGIN)
+        .send({
+          email: 'private.person@example.com',
+          name: 'Private',
+          password: PASSWORD,
+          ageConfirmed: true,
+        });
+      expect(res.status).toBeGreaterThanOrEqual(400);
+      expect(JSON.stringify(res.body)).not.toContain('private.person');
+    }
+    spies.forEach((s) => s.mockRestore());
+    expect(out.join('\n')).not.toContain('private.person');
+  });
+});
+
 describe('habits', () => {
+  it('a repeated request with the same id creates one habit, and never reveals another user’s', async () => {
+    const { agent } = await signUp(app);
+    const other = await signUp(app);
+    const id = '6f9619ff-8b86-4d01-b42d-00cf4fc964ff';
+    for (let i = 0; i < 2; i++)
+      expect(
+        (
+          await agent
+            .post('/api/habits')
+            .send({ ...habit(), id })
+            .expect(201)
+        ).body.id,
+      ).toBe(id);
+    expect((await agent.get('/api/habits')).body.habits).toHaveLength(1);
+    await other.agent
+      .post('/api/habits')
+      .send({ ...habit(), id })
+      .expect(409);
+  });
+  it('yesterday can be checked off after a long break', async () => {
+    const { agent, res } = await signUp(app);
+    const id = await add(agent);
+    await db
+      .update(t.dayPlans)
+      .set({ localDate: day(-90) })
+      .where(eq(t.dayPlans.userId, res.body.user.id));
+    await check(agent, id, day(-1)).expect(200);
+  });
   it('allows five active', async () => {
     const { agent } = await signUp(app);
     const ids = [];

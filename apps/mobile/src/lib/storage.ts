@@ -32,23 +32,25 @@ export function removeJson(name: string): void {
   }
 }
 
-const SESSION = 'talewalk.session';
-
-/** The session cookie lives in the Keychain. */
-export const sessionStore = {
+const secure = (key: string) => ({
   async get(): Promise<string | null> {
     try {
-      return await SecureStore.getItemAsync(SESSION);
+      return await SecureStore.getItemAsync(key);
     } catch {
       return null;
     }
   },
-  set: (cookie: string) => SecureStore.setItemAsync(SESSION, cookie),
+  set: (value: string) => SecureStore.setItemAsync(key, value),
   async clear(): Promise<void> {
     try {
-      await SecureStore.deleteItemAsync(SESSION);
+      await SecureStore.deleteItemAsync(key);
     } catch {
       // Already gone.
     }
   },
-};
+});
+
+/** The session cookie lives in the Keychain. */
+export const sessionStore = secure('talewalk.session');
+/** The account a guest is moving to. The guest stays the active session until the move is done. */
+export const pendingStore = secure('talewalk.pending');

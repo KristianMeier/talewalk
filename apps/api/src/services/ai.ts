@@ -267,7 +267,10 @@ export async function ensureChapter(c: AiContext, now = new Date()): Promise<voi
     );
   const all = upTo(new Set());
   const seasonNumber = all.seasonNumber;
-  const start = all.seasonStartedOn ?? history.plans.map((p) => p.date).sort()[0] ?? monday;
+  // Season 1 is counted from the first plan, not the first check-in: otherwise the first real week
+  // could get the number of an earlier, empty one.
+  const firstPlan = history.plans.map((p) => p.date).sort()[0] ?? monday;
+  const start = seasonNumber === 1 ? firstPlan : (all.seasonStartedOn ?? firstPlan);
   const number = weekNumber(start, sunday);
   const key = and(
     eq(t.chapters.userId, user.userId),
@@ -277,10 +280,9 @@ export async function ensureChapter(c: AiContext, now = new Date()): Promise<voi
   const [existing] = await db.select({ id: t.chapters.id }).from(t.chapters).where(key);
   if (existing) return;
 
-  const [{ profile, locale, text }, habits, previous] = await Promise.all([
+  const [{ profile, locale, text }, habits] = await Promise.all([
     consent(db, user.userId),
     db.select().from(t.habits).where(eq(t.habits.userId, user.userId)),
-    listChapters(db, user.userId),
   ]);
   const doneDays = (id: string) =>
     history.checkins
@@ -328,8 +330,6 @@ export async function ensureChapter(c: AiContext, now = new Date()): Promise<voi
       streak: seen.streak,
       freezeDays: inThisWeek(seen.freezeDates).map(dayName),
       comebackDays: inThisWeek(seen.comebackDates).map(dayName),
-      previousCliffhanger: previous.find((p) => p.source === 'ai' || p.source === 'template')
-        ?.cliffhanger,
     };
     try {
       const { output, usage, model } = await c.ai.chapter(input);

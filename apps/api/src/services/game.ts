@@ -69,9 +69,10 @@ export async function fillPlans(db: AppDb, userId: string, today: string): Promi
     archived: false,
   }));
   const from = last?.date ? addDays(last.date, 1) : today;
-  // Nobody needs years of empty plans; a longer break is neutral after the first 60 days.
+  // Nobody needs years of empty plans: the middle of a long break is neutral. The last 8 days are
+  // always there, for yesterday and for an offline queue.
   const dates = dateRange(from, today);
-  const wanted = dates.length > 60 ? [...dates.slice(0, 59), today] : dates;
+  const wanted = dates.length > 60 ? [...dates.slice(0, 52), ...dates.slice(-8)] : dates;
   await db
     .insert(t.dayPlans)
     .values(
@@ -279,19 +280,29 @@ async function today(db: AppDb, userId: string): Promise<string> {
   return localDateOf(new Date(), await timezoneOf(db, userId));
 }
 
-export async function createHabit(db: AppDb, userId: string, input: HabitInput): Promise<Habit> {
+export async function createHabit(
+  db: AppDb,
+  userId: string,
+  input: HabitInput & { id?: string | undefined },
+): Promise<Habit> {
   const date = await today(db, userId);
   await fillPlans(db, userId, date);
   const schedule = JSON.stringify(input.schedule);
   // Counted in the same statement, so two taps cannot pass the limit one after the other.
   const res = await db.execute(sql`
-    insert into habits (user_id, name, cue, size, schedule, reminder_time, icon, color, exclude_from_ai, sort_order)
-    select ${userId}::text, ${input.name}::text, ${input.cue}::text, ${input.size}::text, ${schedule}::jsonb,
+    insert into habits (id, user_id, name, cue, size, schedule, reminder_time, icon, color, exclude_from_ai, sort_order)
+    select coalesce(${input.id ?? null}::uuid, gen_random_uuid()), ${userId}::text, ${input.name}::text, ${input.cue}::text, ${input.size}::text, ${schedule}::jsonb,
       ${input.reminderTime}::text, ${input.icon}::text, ${input.color}::text, ${input.excludeFromAi}::boolean,
       (select coalesce(max(sort_order), 0) + 1 from habits where user_id = ${userId})
     where (select count(*) from habits where user_id = ${userId} and archived_at is null) < ${MAX_ACTIVE_HABITS}::int
+    on conflict (id) do nothing
     returning id`);
-  const id = rowsOf<{ id: string }>(res)[0]?.id;
+  let id = rowsOf<{ id: string }>(res)[0]?.id;
+  if (!id && input.id) {
+    // The same request again: answer with what it created, if it is this user's.
+    const [again] = await db.select().from(t.habits).where(owned(userId, input.id));
+    id = again?.id;
+  }
   if (!id) throw new HttpError(409, 'HABIT_LIMIT');
   await rewriteToday(db, userId, date);
   const [row] = await db.select().from(t.habits).where(eq(t.habits.id, id));

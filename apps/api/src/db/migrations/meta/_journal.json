@@ -15,6 +15,13 @@
       "when": 1796054384510,
       "tag": "0001_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796058371400,
+      "tag": "0002_guest_limits",
+      "breakpoints": true
     }
   ]
 }

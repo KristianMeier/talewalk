@@ -111,6 +111,7 @@ export const en = {
     undo: 'Undo',
     edit: 'Edit',
     yesterday: 'Yesterday',
+    others: 'Not planned today',
     forgot: 'Forgot to check off yesterday?',
     empty: 'No habits yet',
     emptyText: 'Add a small habit, and the journey can begin.',
@@ -337,7 +338,7 @@ export const en = {
       'The goal you write when you ask for ideas',
       'Your habits’ names and which days you did them',
       'Your companion’s name and kind, your stages, streak and freeze days',
-      'The app’s language and the end of last week’s chapter',
+      'The app’s language',
     ],
     never: 'Never sent: your email, your own name, or habits marked “Do not share with AI”.',
     names:
@@ -443,7 +444,7 @@ export const en = {
       ],
       [
         'What is saved',
-        'Your habits, check-ins, companion, game state, chapters and settings. If you create an account: your email and name (from you, Apple or Google; Apple may give a private relay address) and, for email accounts, a scrambled password. If you sign in with Apple, an encrypted token that is only used to cancel the sign-in when you delete your account. Guests have no email or name. For AI requests only numbers are saved, such as time and length, never the content. Guests’ AI requests also store a scrambled form of the IP address, which is removed after two days.',
+        'Your habits, check-ins, companion, game state, chapters and settings. If you create an account: your email and name (from you, Apple or Google; Apple may give a private relay address) and, for email accounts, a scrambled password. If you sign in with Apple, an encrypted token that is only used to cancel the sign-in when you delete your account. Guests have no email or name. For AI requests only numbers are saved, such as time and length, never the content. For guests, a scrambled form of the IP address counts AI requests and is removed after two days.',
       ],
       [
         'Why',
@@ -451,7 +452,7 @@ export const en = {
       ],
       [
         'AI text – Anthropic',
-        'Only if you allow it. Anthropic (Claude) then receives the goal you write, the names of your habits and the days you did them, your companion’s name and kind, your stages, streak and freeze days, the language and the end of the last chapter. Never your email, your own name or habits marked “Do not share with AI”. Habit names may reveal something about you, so think about what you call them. Under Anthropic’s commercial terms the content is not used to train models and is normally deleted within 30 days.',
+        'Only if you allow it. Anthropic (Claude) then receives the goal you write, the names of your habits and the days you did them, your companion’s name and kind, your stages, streak and freeze days, and the language. Never your email, your own name or habits marked “Do not share with AI”. Habit names may reveal something about you, so think about what you call them. Under Anthropic’s commercial terms the content is not used to train models and is normally deleted within 30 days.',
       ],
       [
         'Voice – ElevenLabs and Anthropic',

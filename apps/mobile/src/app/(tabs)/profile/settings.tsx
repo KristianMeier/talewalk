@@ -1,10 +1,10 @@
 import * as Application from 'expo-application';
-import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { Alert, Linking, ScrollView } from 'react-native';
 import { Group, Notice, Row, SwitchRow } from '@/components/ui';
+import { removeExport, writeExport } from '@/lib/export-file';
 import { haptic } from '@/lib/haptics';
 import { askPermission } from '@/lib/reminders';
 import { errorText, useApp } from '@/state/app';
@@ -47,10 +47,12 @@ export default function Settings() {
     });
   const exportData = () =>
     run(async () => {
-      const f = new File(Paths.cache, 'talewalk-export.json');
-      if (!f.exists) f.create();
-      f.write(await api.exportData());
-      await Sharing.shareAsync(f.uri, { mimeType: 'application/json', UTI: 'public.json' });
+      const uri = writeExport(await api.exportData());
+      try {
+        await Sharing.shareAsync(uri, { mimeType: 'application/json', UTI: 'public.json' });
+      } finally {
+        removeExport();
+      }
     });
   const askSignOut = () => {
     if (!user?.isGuest && !queueLength) return void run(signOut);

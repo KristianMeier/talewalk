@@ -56,6 +56,8 @@ export const HabitInput = z.object({
   excludeFromAi: z.boolean(),
 });
 export type HabitInput = z.infer<typeof HabitInput>;
+/** The app makes the id, so a repeated request creates nothing twice. */
+export const NewHabit = z.object({ ...HabitInput.shape, id: z.optional(z.uuid()) });
 export const HabitPatch = z.partial(HabitInput);
 
 export const Habit = z.object({

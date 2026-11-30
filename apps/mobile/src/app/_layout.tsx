@@ -74,6 +74,8 @@ function Navigator() {
     ({
       ...HEADER,
       headerLargeTitle: false,
+      headerTransparent: false,
+      headerStyle: { backgroundColor: C.bg as unknown as string },
       presentation: 'modal',
       headerShown: true,
       title,

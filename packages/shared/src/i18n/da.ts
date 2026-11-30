@@ -112,6 +112,7 @@ export const da: Texts = {
     undo: 'Fortryd',
     edit: 'Rediger',
     yesterday: 'I går',
+    others: 'Ikke planlagt i dag',
     forgot: 'Glemte du at krydse af i går?',
     empty: 'Ingen vaner endnu',
     emptyText: 'Tilføj en lille vane, så kan rejsen begynde.',
@@ -341,7 +342,7 @@ export const da: Texts = {
       'Det mål, du skriver, når du beder om idéer',
       'Navnene på dine vaner, og hvilke dage du gjorde dem',
       'Din følgesvends navn og art, dine etaper, din streak og dine fryse-dage',
-      'Appens sprog og slutningen på sidste uges kapitel',
+      'Appens sprog',
     ],
     never:
       'Sendes aldrig: din email, dit eget navn eller vaner, du har markeret “Del ikke med AI”.',
@@ -448,7 +449,7 @@ export const da: Texts = {
       ],
       [
         'Hvad der gemmes',
-        'Dine vaner, afkrydsninger, følgesvend, spiltilstand, kapitler og indstillinger. Opretter du en konto: din email og dit navn (fra dig, Apple eller Google; Apple kan give en privat relay-adresse) og for email-konti et omregnet kodeord. Logger du ind med Apple, gemmes et krypteret token, som kun bruges til at annullere login, når du sletter kontoen. Gæster har hverken email eller navn. For AI-kald gemmes kun tal, fx tid og længde, aldrig indholdet. For gæsters AI-kald gemmes også en omregnet form af IP-adressen, som fjernes efter to dage.',
+        'Dine vaner, afkrydsninger, følgesvend, spiltilstand, kapitler og indstillinger. Opretter du en konto: din email og dit navn (fra dig, Apple eller Google; Apple kan give en privat relay-adresse) og for email-konti et omregnet kodeord. Logger du ind med Apple, gemmes et krypteret token, som kun bruges til at annullere login, når du sletter kontoen. Gæster har hverken email eller navn. For AI-kald gemmes kun tal, fx tid og længde, aldrig indholdet. For gæster tæller en omregnet form af IP-adressen AI-kald, og den fjernes efter to dage.',
       ],
       [
         'Hvorfor',
@@ -456,7 +457,7 @@ export const da: Texts = {
       ],
       [
         'AI-tekst – Anthropic',
-        'Kun hvis du tillader det. Så får Anthropic (Claude) det mål, du skriver, navnene på dine vaner og de dage, du gjorde dem, din følgesvends navn og art, dine etaper, din streak og dine fryse-dage, sproget og slutningen på sidste kapitel. Aldrig din email, dit eget navn eller vaner, du har markeret “Del ikke med AI”. Vanernes navne kan afsløre noget om dig, så tænk over, hvad du kalder dem. Ifølge Anthropics erhvervsvilkår bruges indholdet ikke til at træne modeller og slettes normalt inden for 30 dage.',
+        'Kun hvis du tillader det. Så får Anthropic (Claude) det mål, du skriver, navnene på dine vaner og de dage, du gjorde dem, din følgesvends navn og art, dine etaper, din streak og dine fryse-dage, og sproget. Aldrig din email, dit eget navn eller vaner, du har markeret “Del ikke med AI”. Vanernes navne kan afsløre noget om dig, så tænk over, hvad du kalder dem. Ifølge Anthropics erhvervsvilkår bruges indholdet ikke til at træne modeller og slettes normalt inden for 30 dage.',
       ],
       [
         'Stemme – ElevenLabs og Anthropic',

@@ -6,8 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CharacterPicker, ColorPicker } from '@/components/companion-picker';
 import { Figure } from '@/components/figure';
 import { Button, Card, Field, Group, Icon, Notice, Row, T } from '@/components/ui';
+import { uuid } from '@/lib/export-file';
 import { haptic } from '@/lib/haptics';
 import { askPermission } from '@/lib/reminders';
+import { removeJson, writeJson } from '@/lib/storage';
 import { draft, emptyHabit } from '@/state/draft';
 import { errorText, useApp } from '@/state/app';
 import { C, S } from '@/theme';
@@ -57,6 +59,7 @@ export default function Onboarding() {
   // companion, and the habits are created at the end.
   const saveCompanion = () =>
     run(async () => {
+      writeJson('onboarding', true);
       await saveProfile({
         characterType: type,
         characterColor: color,
@@ -84,17 +87,18 @@ export default function Onboarding() {
     ]);
     setOwn('');
   };
-  const created = useRef<string[]>([]);
+  const ids = useRef(new Map<string, string>());
   const finish = (reminders: boolean) =>
     run(async () => {
       const allowed = reminders && (await askPermission());
       // Tapping again after a lost connection does not create the same habit twice.
       for (const h of chosen) {
-        if (created.current.includes(h.name)) continue;
-        await api.createHabit(h);
-        created.current.push(h.name);
+        const id = ids.current.get(h.name) ?? uuid();
+        ids.current.set(h.name, id);
+        await api.createHabit({ ...h, id });
       }
       if (allowed) await saveProfile({ remindersEnabled: true });
+      removeJson('onboarding');
       await refresh();
     });
 

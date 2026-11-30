@@ -29,6 +29,9 @@ export function sessionCookie(header: string | null): string | null {
   return m && m[2] ? `${m[1]}=${m[2]}` : null;
 }
 
+/** For sign-in: where the new session goes instead of replacing the active one. */
+export type Capture = (cookie: string) => void;
+
 export type SocialToken = {
   token: string;
   name?: { firstName?: string; lastName?: string };
@@ -40,6 +43,8 @@ export type Deps = {
   cookie: () => string | null;
   onCookie: (cookie: string) => void | Promise<void>;
   onUnauthorized: () => void;
+  /** Changes with every sign-in and sign-out: answers from an earlier session are thrown away. */
+  generation: () => number;
   fetch?: typeof fetch;
 };
 
@@ -52,9 +57,12 @@ export function createApi(deps: Deps) {
     method: string,
     path: string,
     body?: unknown,
-    opts: { timeout?: number; cookie?: string | null } = {},
+    opts: { timeout?: number; cookie?: string | null; capture?: Capture | undefined } = {},
   ): Promise<unknown> {
-    const cookie = opts.cookie === undefined ? deps.cookie() : opts.cookie;
+    const own = opts.cookie !== undefined || opts.capture !== undefined;
+    const cookie = opts.cookie !== undefined ? opts.cookie : opts.capture ? null : deps.cookie();
+    const generation = deps.generation();
+    const stale = () => !own && generation !== deps.generation();
     const form = body instanceof FormData;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), opts.timeout ?? TIMEOUT_MS);
@@ -78,18 +86,22 @@ export function createApi(deps: Deps) {
     } finally {
       clearTimeout(timer);
     }
+    if (stale()) throw new ApiError(0, 'STALE');
     if (res.ok) {
       const fresh = sessionCookie(res.headers.get('set-cookie'));
-      if (fresh && opts.cookie === undefined) await deps.onCookie(fresh);
-      return res.status === 204 ? null : await res.json().catch(() => null);
+      if (fresh && opts.capture) opts.capture(fresh);
+      else if (fresh && !own) await deps.onCookie(fresh);
+      const body_ = res.status === 204 ? null : await res.json().catch(() => null);
+      if (stale()) throw new ApiError(0, 'STALE');
+      return body_;
     }
     const json: unknown = await res.json().catch(() => null);
-    if (res.status === 401 && !path.startsWith('/auth/')) deps.onUnauthorized();
-    const own = ApiErrorBody.safeParse(json);
+    if (res.status === 401 && !own && !stale() && !path.startsWith('/auth/')) deps.onUnauthorized();
+    const parsed = ApiErrorBody.safeParse(json);
     const auth = (json as { code?: unknown } | null)?.code;
     throw new ApiError(
       res.status,
-      own.success ? own.data.error.code : typeof auth === 'string' ? auth : 'INTERNAL_ERROR',
+      parsed.success ? parsed.data.error.code : typeof auth === 'string' ? auth : 'INTERNAL_ERROR',
     );
   }
 
@@ -100,23 +112,44 @@ export function createApi(deps: Deps) {
 
   return {
     guest: () => request('POST', '/guest', { ageConfirmed: true }),
-    signUp: (b: { email: string; password: string; name: string }) =>
-      request('POST', '/auth/sign-up/email', { ...b, ageConfirmed: true }),
-    signIn: (b: { email: string; password: string }) => request('POST', '/auth/sign-in/email', b),
-    signInSocial: (provider: 'apple' | 'google', t: SocialToken) =>
-      request('POST', '/auth/sign-in/social', {
-        provider,
-        idToken: { token: t.token, ...(t.name ? { user: { name: t.name } } : {}) },
-      }),
-    sendAppleCode: (code: string) => request('POST', '/me/apple-code', { code }),
+    signUp: (b: { email: string; password: string; name: string }, capture?: Capture) =>
+      request('POST', '/auth/sign-up/email', { ...b, ageConfirmed: true }, { capture }),
+    signIn: (b: { email: string; password: string }, capture?: Capture) =>
+      request('POST', '/auth/sign-in/email', b, { capture }),
+    signInSocial: (provider: 'apple' | 'google', t: SocialToken, capture?: Capture) =>
+      request(
+        'POST',
+        '/auth/sign-in/social',
+        { provider, idToken: { token: t.token, ...(t.name ? { user: { name: t.name } } : {}) } },
+        { capture },
+      ),
+    sendAppleCode: (code: string, cookie?: string) =>
+      request('POST', '/me/apple-code', { code }, cookie ? { cookie } : {}),
     requestReset: (email: string) =>
       request('POST', '/auth/email-otp/request-password-reset', { email }),
     resetPassword: (b: { email: string; otp: string; password: string }) =>
       request('POST', '/auth/email-otp/reset-password', b),
     signOut: () => request('POST', '/auth/sign-out', {}),
-    confirmAge: () => request('POST', '/me/age', { ageConfirmed: true }),
-    upgrade: (guestCookie: string, keep?: 'guest' | 'account') =>
-      request('POST', '/guest/upgrade', { guestCookie, ...(keep ? { keep } : {}) }),
+    confirmAge: (cookie?: string) =>
+      request('POST', '/me/age', { ageConfirmed: true }, cookie ? { cookie } : {}),
+    /** As the account: moves the guest's journey to it. */
+    upgrade: (account: string, guestCookie: string, keep?: 'guest' | 'account') =>
+      request(
+        'POST',
+        '/guest/upgrade',
+        { guestCookie, ...(keep ? { keep } : {}) },
+        { cookie: account },
+      ),
+    /** Is this session still alive? Used when the answer to a move got lost. */
+    alive: async (cookie: string): Promise<boolean> => {
+      try {
+        await request('GET', '/profile', undefined, { cookie });
+        return true;
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) return false;
+        throw err;
+      }
+    },
     /** Signs a session out on the server without touching the stored one. */
     signOutCookie: (cookie: string) => request('POST', '/auth/sign-out', {}, { cookie }),
     providers: async () =>
@@ -129,7 +162,8 @@ export function createApi(deps: Deps) {
     game: async () => GameResponse.parse(await request('GET', '/game')),
     checkIn: async (b: CheckinInput) => GameResponse.parse(await request('POST', '/checkins', b)),
     undo: async (id: string) => GameResponse.parse(await request('DELETE', `/checkins/${id}`)),
-    createHabit: async (b: HabitInput) => Habit.parse(await request('POST', '/habits', b)),
+    createHabit: async (b: HabitInput & { id?: string }) =>
+      Habit.parse(await request('POST', '/habits', b)),
     updateHabit: async (id: string, b: Partial<HabitInput>) =>
       Habit.parse(await request('PATCH', `/habits/${id}`, b)),
     deleteHabit: (id: string) => request('DELETE', `/habits/${id}`),

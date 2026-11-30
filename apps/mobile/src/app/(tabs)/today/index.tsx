@@ -6,7 +6,7 @@ import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-nativ
 import { Figure } from '@/components/figure';
 import { HabitRow } from '@/components/habit-row';
 import { Ring } from '@/components/ring';
-import { Button, Card, Icon, Notice, Skeleton, T } from '@/components/ui';
+import { Button, Card, Group, Icon, Notice, Row, Skeleton, T } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
 import { errorText, useApp } from '@/state/app';
@@ -27,11 +27,7 @@ export default function Today() {
   const count = fixed.filter((p) => done.has(p.id)).length;
   const planned = new Set((day?.plan ?? []).map((p) => p.id));
   const list = game.habits.filter((h) => planned.has(h.id));
-  const missed = game.habits.filter(
-    (h) =>
-      yesterday?.plan.some((p) => p.id === h.id && p.perWeek === undefined) &&
-      !doneYesterday.has(h.id),
-  );
+  const others = game.habits.filter((h) => !planned.has(h.id));
   const { state } = game;
   const level = levelProgress(state.xp);
   const title = new Date(`${game.today}T12:00:00`).toLocaleDateString(
@@ -172,7 +168,21 @@ export default function Today() {
           {t.today.full}
         </T>
       )}
-      {missed.length && !showYesterday ? (
+      {others.length ? (
+        <Group title={t.today.others}>
+          {others.map((h, n) => (
+            <Row
+              key={h.id}
+              label={h.name}
+              icon={h.icon}
+              chevron
+              last={n === others.length - 1}
+              onPress={() => router.push(`/habit?id=${h.id}`)}
+            />
+          ))}
+        </Group>
+      ) : null}
+      {yesterday?.plan.length && !showYesterday ? (
         <Button label={t.today.forgot} kind="plain" onPress={() => setShowYesterday(true)} />
       ) : null}
       {showYesterday && yesterday ? (

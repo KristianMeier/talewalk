@@ -61,6 +61,9 @@ export function createAuth(db: AppDb, options: AuthOptions) {
     baseURL: options.baseURL,
     secret: options.secret,
     basePath: '/api/auth',
+    // A database error holds the query's parameters (emails, hashes): nothing of it is logged.
+    logger: { disabled: true },
+    onAPIError: { throw: true },
     trustedOrigins: ['talewalk://'],
     database: drizzleAdapter(db, { provider: 'pg', usePlural: true, schema }),
     socialProviders: options.social,

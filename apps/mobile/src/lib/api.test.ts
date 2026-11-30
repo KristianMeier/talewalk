@@ -6,6 +6,7 @@ const make = (res: Partial<Response> & { json?: () => Promise<unknown> }, cookie
     cookie: () => cookie,
     onCookie: jest.fn(),
     onUnauthorized: jest.fn(),
+    generation: jest.fn(() => 1),
     fetch: jest.fn(
       async () => ({ headers: new Headers(), json: async () => null, ...res }) as Response,
     ),
@@ -50,6 +51,28 @@ test('reads both kinds of error codes; only our own 401 signs out', async () => 
     code: 'INVALID_EMAIL_OR_PASSWORD',
   });
   expect(auth.deps.onUnauthorized).not.toHaveBeenCalled();
+});
+
+test('an answer from an earlier session is thrown away and never signs out', async () => {
+  const { api, deps } = make({ ok: false, status: 401 });
+  deps.generation.mockReturnValueOnce(1).mockReturnValue(2);
+  await expect(api.game()).rejects.toMatchObject({ code: 'STALE' });
+  expect(deps.onUnauthorized).not.toHaveBeenCalled();
+});
+
+test('a captured sign-in leaves the active session alone', async () => {
+  const { api, deps } = make({
+    ok: true,
+    status: 200,
+    headers: new Headers({ 'set-cookie': 'better-auth.session_token=new' }),
+  });
+  const capture = jest.fn();
+  await api.signIn({ email: 'a', password: 'b' }, capture);
+  expect(capture).toHaveBeenCalledWith('better-auth.session_token=new');
+  expect(deps.onCookie).not.toHaveBeenCalled();
+  expect(((deps.fetch.mock.calls[0] as unknown[])[1] as RequestInit).headers).not.toHaveProperty(
+    'Cookie',
+  );
 });
 
 test('no connection is status 0', async () => {

@@ -146,9 +146,5 @@ export async function purge(db: AppDb): Promise<number> {
     .returning({ id: t.users.id });
   await db.delete(t.rateLimits).where(lt(t.rateLimits.windowStart, days(2)));
   await db.delete(t.verifications).where(lt(t.verifications.expiresAt, days(1)));
-  await db
-    .update(t.aiRequests)
-    .set({ ipKey: null })
-    .where(lt(t.aiRequests.createdAt, days(2)));
   return gone.length;
 }

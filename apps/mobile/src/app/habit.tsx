@@ -2,10 +2,11 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { SegmentedControl } from '@/components/segmented';
 import { COLORS, HABIT_ICONS, type HabitInput } from '@talewalk/shared';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ColorPicker } from '@/components/companion-picker';
 import { Button, Field, Group, Icon, Notice, Row, SwitchRow, T } from '@/components/ui';
+import { uuid } from '@/lib/export-file';
 import { haptic } from '@/lib/haptics';
 import { askPermission } from '@/lib/reminders';
 import { draft, emptyHabit } from '@/state/draft';
@@ -19,6 +20,7 @@ export default function HabitSheet() {
   const { game, t, saveHabit, deleteHabit, profile, saveProfile } = useApp();
   const existing = game?.habits.find((h) => h.id === id);
   const [h, setH] = useState<HabitInput>(() => existing ?? emptyHabit());
+  const newId = useRef(uuid());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (patch: Partial<HabitInput>) => setH((x) => ({ ...x, ...patch }));
@@ -38,16 +40,20 @@ export default function HabitSheet() {
     setBusy(true);
     try {
       const { name, cue, size, schedule, reminderTime, icon, color, excludeFromAi } = h;
-      await saveHabit(existing?.id ?? null, {
-        name: name.trim(),
-        cue,
-        size,
-        schedule,
-        reminderTime,
-        icon,
-        color,
-        excludeFromAi,
-      });
+      await saveHabit(
+        existing?.id ?? null,
+        {
+          name: name.trim(),
+          cue,
+          size,
+          schedule,
+          reminderTime,
+          icon,
+          color,
+          excludeFromAi,
+        },
+        newId.current,
+      );
       haptic.success();
       router.back();
     } catch (err) {

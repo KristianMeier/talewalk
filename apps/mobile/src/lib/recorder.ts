@@ -55,6 +55,7 @@ export function useRecorder(onDone: (uri: string | null) => void) {
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const active = useRef(false);
+  const starting = useRef(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const done = useRef(onDone);
   done.current = onDone;
@@ -74,7 +75,9 @@ export function useRecorder(onDone: (uri: string | null) => void) {
   }, [recorder]);
 
   const start = useCallback(async (): Promise<'ok' | 'denied' | 'failed'> => {
-    if (active.current) return 'ok';
+    // Two quick taps start one recording.
+    if (active.current || starting.current) return 'ok';
+    starting.current = true;
     try {
       if (!(await requestRecordingPermissionsAsync()).granted) return 'denied';
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
@@ -82,6 +85,8 @@ export function useRecorder(onDone: (uri: string | null) => void) {
       recorder.record();
     } catch {
       return 'failed';
+    } finally {
+      starting.current = false;
     }
     active.current = true;
     const began = Date.now();

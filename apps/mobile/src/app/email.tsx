@@ -25,10 +25,10 @@ export default function Email() {
     const creds = { email: email.trim(), password };
     try {
       const r = await authenticate(
-        () =>
+        (capture) =>
           signUp
-            ? api.signUp({ ...creds, name: name.trim() || (email.split('@')[0] ?? '') })
-            : api.signIn(creds),
+            ? api.signUp({ ...creds, name: name.trim() || (email.split('@')[0] ?? '') }, capture)
+            : api.signIn(creds, capture),
         { upgrade: upgrade === '1' },
       );
       if (r === 'choose') router.replace('/upgrade?choose=1');

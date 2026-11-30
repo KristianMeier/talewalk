@@ -1,7 +1,7 @@
 import { Canvas, Circle } from '@shopify/react-native-skia';
 import { BRAND } from '@talewalk/game-art';
 import { useEffect } from 'react';
-import { Modal, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   type SharedValue,
   useDerivedValue,
@@ -52,42 +52,44 @@ export function Celebrations() {
   if (!c) return null;
   const badge = c.kind === 'badge' ? t.badges[c.key] : null;
   return (
-    <Modal transparent animationType="fade" onRequestClose={dismissCelebration}>
-      <View style={st.back}>
-        {reduce ? null : (
-          <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-            {Array.from({ length: 28 }, (_, i) => (
-              <Spark key={i} i={i} at={at} w={w} h={h} />
-            ))}
-          </Canvas>
-        )}
-        <View style={st.card} accessibilityViewIsModal>
-          <Figure
-            type={profile?.characterType ?? 'fox'}
-            color={profile?.characterColor ?? 'amber'}
-            pose="cheer"
-            size={130}
-          />
-          <T v="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
-            {c.kind === 'level' ? t.celebrate.level(c.level) : (badge?.[0] ?? t.celebrate.badge)}
+    <View style={st.back} accessibilityViewIsModal>
+      {reduce ? null : (
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+          {Array.from({ length: 28 }, (_, i) => (
+            <Spark key={i} i={i} at={at} w={w} h={h} />
+          ))}
+        </Canvas>
+      )}
+      <View style={st.card}>
+        <Figure
+          type={profile?.characterType ?? 'fox'}
+          color={profile?.characterColor ?? 'amber'}
+          pose="cheer"
+          size={130}
+        />
+        <T v="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
+          {c.kind === 'level' ? t.celebrate.level(c.level) : (badge?.[0] ?? t.celebrate.badge)}
+        </T>
+        {badge ? (
+          <T muted style={{ textAlign: 'center' }}>
+            {badge[1]}
           </T>
-          {badge ? (
-            <T muted style={{ textAlign: 'center' }}>
-              {badge[1]}
-            </T>
-          ) : null}
-          <View style={{ alignSelf: 'stretch' }}>
-            <Button label={t.celebrate.tap} onPress={dismissCelebration} testID="celebrate-done" />
-          </View>
+        ) : null}
+        <View style={{ alignSelf: 'stretch' }}>
+          <Button label={t.celebrate.tap} onPress={dismissCelebration} testID="celebrate-done" />
         </View>
       </View>
-    </Modal>
+    </View>
   );
 }
 
 const st = StyleSheet.create({
   back: {
-    flex: 1,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
     padding: S.xl,

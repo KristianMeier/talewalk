@@ -90,7 +90,7 @@ describe('habit designer', () => {
       (await agent.post('/api/ai/habit-ideas').send({ goal: 'read' }).expect(200)).body.kind,
     ).toBe('unavailable');
     const [row] = await db.select().from(t.aiRequests).where(eq(t.aiRequests.userId, userId));
-    expect([row?.status, row?.inputTokens, row?.ipKey]).toEqual(['timeout', 5, null]);
+    expect([row?.status, row?.inputTokens]).toEqual(['timeout', 5]);
     await Promise.all(
       Array.from({ length: 25 }, () => agent.post('/api/ai/habit-ideas').send({ goal: 'read' })),
     );
@@ -105,6 +105,19 @@ describe('habit designer', () => {
     }
     expect(kinds).toEqual(['ideas', 'ideas', 'unavailable']);
   });
+});
+
+it('deleting the guest does not reset the guest limits', async () => {
+  const own = await createTestApp({ deps: { limits: { ...AI_LIMITS, guestIp: 1 } } });
+  const kinds = [];
+  for (let i = 0; i < 2; i++) {
+    const { agent } = await guest(own.app);
+    await agent.put('/api/profile').send({ aiConsent: true });
+    kinds.push((await agent.post('/api/ai/habit-ideas').send({ goal: 'read' })).body.kind);
+    await agent.delete('/api/me').expect(204);
+  }
+  expect(kinds).toEqual(['ideas', 'unavailable']);
+  await own.close();
 });
 
 describe('voice check-in', () => {
@@ -211,6 +224,27 @@ describe('weekly chapter', () => {
     const { agent } = await lastWeek({ aiConsent: true });
     const [c] = (await current(agent).expect(200)).body.chapters;
     expect([c.source, c.body.includes('Read ten pages')]).toEqual(['template', true]);
+  });
+  it('writes the first real week also after an empty one', async () => {
+    const { agent, userId, id } = await lastWeek({});
+    const sunday = addDays(monday, -1);
+    await db.insert(t.dayPlans).values({ userId, localDate: sunday, habitIds: [{ id }] });
+    await db
+      .insert(t.chapters)
+      .values({
+        userId,
+        seasonNumber: 1,
+        weekNumber: 1,
+        title: 'Quiet',
+        body: 'x',
+        cliffhanger: 'y',
+        source: 'template',
+      });
+    expect(
+      (await current(agent).expect(200)).body.chapters.map(
+        (c: { weekNumber: number }) => c.weekNumber,
+      ),
+    ).toEqual([2, 1]);
   });
   it('writes nothing in the first week', async () => {
     const { agent } = await user();

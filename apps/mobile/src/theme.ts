@@ -19,13 +19,18 @@ export const C = {
 
 export const S = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };
 
-/** Header options for every native stack. */
+const ios = Number.parseInt(String(Platform.Version), 10);
+
+/** Header options for every native stack: large titles on a bar over the scrolling content. */
 export const HEADER = {
   headerLargeTitle: true,
+  headerTransparent: true,
+  ...(ios < 26 ? { headerBlurEffect: 'systemChromeMaterial' as const } : {}),
   headerShadowVisible: false,
   headerLargeTitleShadowVisible: false,
   headerTintColor: C.brand as unknown as string,
+  headerTitleStyle: { color: C.text as unknown as string },
+  headerLargeTitleStyle: { color: C.text as unknown as string },
   headerBackButtonDisplayMode: 'minimal' as const,
-  headerStyle: { backgroundColor: C.bg as unknown as string },
   contentStyle: { backgroundColor: C.bg },
 };

@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import {
   CheckinInput,
   GuestInput,
-  HabitInput,
+  NewHabit,
   HabitPatch,
   type Profile,
   ProfileInput,
@@ -120,7 +120,14 @@ export function createApp(deps: AppDeps = defaultDeps()): Express {
 
   // Before express.json(): Better Auth reads the raw body itself.
   const authHandler = lazy(() => toNodeHandler(deps.auth()));
-  app.all('/api/auth/*splat', (req, res) => authHandler()(req, res));
+  app.all('/api/auth/*splat', async (req, res) => {
+    try {
+      await authHandler()(req, res);
+    } catch (err) {
+      console.error('Auth error:', err instanceof Error ? err.name : typeof err);
+      if (!res.headersSent) res.status(500).json({ error: { code: 'INTERNAL_ERROR' } });
+    }
+  });
 
   app.use(express.json({ limit: '100kb' }));
   app.use('/api', (_req, res, next) => {
@@ -252,7 +259,7 @@ export function createApp(deps: AppDeps = defaultDeps()): Express {
   app.post('/api/habits', user, async (req, res) => {
     res
       .status(201)
-      .json(await createHabit(deps.db(), authed(res).userId, parseBody(HabitInput, req)));
+      .json(await createHabit(deps.db(), authed(res).userId, parseBody(NewHabit, req)));
   });
   app.patch('/api/habits/:id', user, async (req, res) => {
     const patch = parseBody(HabitPatch, req);
