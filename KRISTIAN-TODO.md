@@ -8,18 +8,14 @@
 - **Kun startet, ikke gennemprøvet:** iPad (startskærm vises), største tekststørrelse (kun velkomst set; overskriften er rettet bagefter, men ikke set igen).
 - **Ikke testet overhovedet:** rigtig telefon, mikrofon og dansk tale, widget på skærmen, notifikationer, haptik, VoiceOver, 60 fps, iOS 16.4 (laveste version i buildet), Apple-/Google-login, mail med kode, gæst → konto i simulator (kun i server-tests).
 - **GitHubs gratis minutter ser ud til at være brugt op** (ca. 196 macOS-minutter i dag, de tæller ti gange). De nulstilles normalt den 1. i måneden. De sidste ændringer (tekststørrelse, skærmbilleder på siden) er kun testet lokalt. Aktivér ikke betaling.
-- **Ikke i TestFlight og ikke i App Store.** Det kræver punkt 1–5.
+- **Ikke i TestFlight og ikke i App Store.** Det kræver punkt 3–5.
 
 Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den er ikke med i git).
 Når du har udfyldt noget i `.env`, så skriv "nøglerne er klar", så lægger Claude dem på Vercel og bygger videre.
 
-## 1. Ét ord i chatten: må din Gmail vises offentligt?
+## 1–2. Afklaret
 
-En anden session siger, at du har valgt din Gmail som kontakt. Den står i SPEC.md og i appens tekster. Før den lægges på den offentlige webside, skal du selv skrive **"ja, vis min Gmail"** i denne chat (eller "brug support-adressen").
-
-## 2. Gør intet her, hvis du svarer ja til punkt 1
-
-Kun hvis du vælger support-adressen: improvmx.com (gratis) → Add domain `talewalkhabits.app` → alias `support` → din egen mail → læg MX-posterne ind på vercel.com → Domains → talewalkhabits.app → DNS Records.
+Domænet er `talewalkhabits.app`, og kontakten er din Gmail (bekræftet af dig i chatten 30. nov.). Intet at gøre.
 
 ## 3. Haster: App Store Connect
 

@@ -1,13 +1,5 @@
 import type { Locale } from '@talewalk/shared';
 
-/**
- * The public site shows this address instead of the app's contact until Kristian has confirmed in
- * person that his own may be published. Set to '' to show the app's contact (SPEC 3.1).
- */
-export const PUBLIC_CONTACT = 'support@talewalkhabits.app';
-export const publicText = (text: string, contact: string): string =>
-  PUBLIC_CONTACT ? text.replaceAll(contact, PUBLIC_CONTACT) : text;
-
 /** Empty until there is a public TestFlight link; the button is then not shown. */
 export const TESTFLIGHT_URL = '';
 
