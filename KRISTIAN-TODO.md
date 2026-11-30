@@ -13,15 +13,13 @@
 Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den er ikke med i git).
 Når du har udfyldt noget i `.env`, så skriv "nøglerne er klar", så lægger Claude dem på Vercel og bygger videre.
 
-## 1. Haster: må din Gmail være offentlig?
+## 1. Ét ord i chatten: må din Gmail vises offentligt?
 
-SPEC.md blev ændret 30. nov. kl. 17:34 til, at kontakt-mailen er din private Gmail. Den stod på websiden fra ca. kl. 17:38, fordi Claude ikke opdagede ændringen. Den er nu taget af siden igen; `support@talewalkhabits.app` vises i stedet. I appen (ikke udgivet) står Gmail-adressen stadig, som SPEC siger.
-**Svar i chatten:** "ja, vis min Gmail" eller "brug support-adressen". Apple kræver en adresse, der virker.
+En anden session siger, at du har valgt din Gmail som kontakt. Den står i SPEC.md og i appens tekster. Før den lægges på den offentlige webside, skal du selv skrive **"ja, vis min Gmail"** i denne chat (eller "brug support-adressen").
 
-## 2. Hvis du vælger support-adressen: få den til at virke
+## 2. Gør intet her, hvis du svarer ja til punkt 1
 
-improvmx.com (gratis) → Add domain `talewalkhabits.app` → alias `support` → din egen mail. Læg de to MX-poster ind på vercel.com → Domains → talewalkhabits.app → DNS Records → Add (Type MX). Send en testmail bagefter.
-Blokerer: T10.
+Kun hvis du vælger support-adressen: improvmx.com (gratis) → Add domain `talewalkhabits.app` → alias `support` → din egen mail → læg MX-posterne ind på vercel.com → Domains → talewalkhabits.app → DNS Records.
 
 ## 3. Haster: App Store Connect
 
