@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Talewalk",
+    "slug": "talewalk",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "talewalk",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#f4efe4",
+    "platforms": ["ios"],
+    "ios": {
+      "bundleIdentifier": "app.talewalk",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleLocalizations": ["en", "da"],
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#f4efe4",
+          "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#14202b" }
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}

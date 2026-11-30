@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.mobileprovision
+
+node_modules/
+dist/
+.expo/
+.vercel/
+ios/
+android/
+coverage/
+.worktrees/
+.claude/
+*.tsbuildinfo
+public/
+expo-env.d.ts
+.astro/

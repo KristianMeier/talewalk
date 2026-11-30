@@ -1,0 +1,83 @@
+# Start test without a Mac (SPEC 16.9). Manual only: macOS minutes use a lot of the free quota.
+name: iOS smoke
+on:
+  workflow_dispatch:
+    inputs:
+      crash_test:
+        description: Build with a deliberate fatal error and check that it can be read
+        type: boolean
+        default: false
+      flow:
+        description: Maestro flow in apps/mobile/.maestro (without .yaml)
+        default: smoke
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_DIAGNOSTICS: '1'
+      EXPO_PUBLIC_TEST_CRASH: ${{ inputs.crash_test && '1' || '0' }}
+      FLOW: ${{ inputs.crash_test && 'crash' || inputs.flow }}
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.19.0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+        working-directory: apps/mobile
+      - run: npx expo prebuild -p ios --no-install
+        working-directory: apps/mobile
+      - uses: actions/cache@v4
+        with:
+          path: apps/mobile/ios/Pods
+          key: pods-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json') }}
+      - run: pod install
+        working-directory: apps/mobile/ios
+      - name: Build (Release, simulator, unsigned)
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Talewalk.xcworkspace -scheme Talewalk -configuration Release \
+            -sdk iphonesimulator -arch arm64 ONLY_ACTIVE_ARCH=YES \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO > ../xcodebuild.log 2>&1 \
+            || { grep -E "error:|\*\* BUILD" ../xcodebuild.log | tail -40; exit 1; }
+      - name: Start in the simulator
+        run: |
+          mkdir -p out
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find apps/mobile/ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" app.talewalk
+          sleep 20
+          xcrun simctl io "$UDID" screenshot out/start.png
+          xcrun simctl spawn "$UDID" launchctl list | grep -q 'UIKitApplication:app.talewalk' \
+            || { echo 'The app is not running'; exit 1; }
+      - name: Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          export PATH="$PATH:$HOME/.maestro/bin"
+          maestro --device "$UDID" test "apps/mobile/.maestro/$FLOW.yaml" \
+            --debug-output out/maestro
+      - name: Collect evidence
+        if: always()
+        run: |
+          mkdir -p out
+          [ -n "$UDID" ] && xcrun simctl io "$UDID" screenshot out/end.png || true
+          cp ~/Library/Logs/DiagnosticReports/*alewalk* out/ 2>/dev/null || true
+          tail -c 200000 apps/mobile/xcodebuild.log > out/xcodebuild-tail.log 2>/dev/null || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ios-smoke
+          path: out
+          retention-days: 7

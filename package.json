@@ -1,0 +1,36 @@
+{
+  "name": "talewalk",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.17.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p api/tsconfig.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "mobile:check": "npm --prefix apps/mobile run check",
+    "dev": "npm run dev -w @talewalk/api",
+    "db:generate": "npm run db:generate -w @talewalk/api",
+    "db:migrate": "npm run db:migrate -w @talewalk/api",
+    "evals": "tsx --conditions=@talewalk/source --env-file-if-exists=.env evals/run.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.8.1",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}

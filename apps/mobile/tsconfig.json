@@ -1,0 +1,19 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "types": ["jest"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@talewalk/shared": ["../../packages/shared/src/index.ts"],
+      "@talewalk/game-art": ["../../packages/game-art/src/index.ts"],
+      "zod/mini": ["./node_modules/zod/mini/index.d.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["node_modules", "dist"]
+}

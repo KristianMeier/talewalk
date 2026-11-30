@@ -1,0 +1,6 @@
+appId: app.talewalk
+---
+- launchApp
+- extendedWaitUntil:
+    visible: '.*Deliberate test crash.*'
+    timeout: 60000

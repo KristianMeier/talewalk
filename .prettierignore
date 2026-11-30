@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+public
+.vercel
+.expo
+.astro
+.worktrees
+.claude
+package-lock.json
+apps/mobile/package-lock.json
+apps/mobile/ios
+apps/api/src/db/migrations
+evals/results
+*.md

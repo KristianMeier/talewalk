@@ -1,0 +1,22 @@
+# EAS uploads the repo root. This file replaces .gitignore for EAS.
+node_modules/
+dist/
+coverage/
+public/
+.vercel/
+.expo/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.mobileprovision
+evals/
+docs/
+apps/web/
+apps/api/
+api/
+apps/mobile/ios/
+.worktrees/
+.claude/

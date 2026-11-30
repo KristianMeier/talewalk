@@ -1,0 +1,12 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "base": {
+      "node": "24.19.0",
+      "env": { "EXPO_PUBLIC_API_URL": "https://talewalk-api.vercel.app" }
+    },
+    "development": { "extends": "base", "developmentClient": true, "distribution": "internal" },
+    "production": { "extends": "base", "autoIncrement": true }
+  },
+  "submit": { "production": { "ios": {} } }
+}
