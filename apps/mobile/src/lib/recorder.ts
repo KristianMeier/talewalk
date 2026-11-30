@@ -10,6 +10,7 @@ import {
 } from 'expo-audio';
 import { File } from 'expo-file-system';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FilePart } from './api';
 
 /** AAC in m4a, mono, 64 kbit/s: 30 s is about 0.25 MB. */
 const OPTIONS: RecordingOptions = {
@@ -38,6 +39,17 @@ export function deleteRecording(uri: string | null | undefined): void {
     // iOS empties the cache anyway.
   }
 }
+
+/** The recording as an upload. */
+export const recordingPart = (uri: string): FilePart => ({
+  name: 'audio.m4a',
+  type: 'audio/mp4',
+  bytes: async () => {
+    const bytes = await new File(uri).bytes();
+    if (!bytes.length) throw new Error('empty recording');
+    return bytes;
+  },
+});
 
 /** True while iOS has not asked yet: then we explain first. */
 export async function micNotAsked(): Promise<boolean> {

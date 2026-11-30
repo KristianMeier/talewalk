@@ -80,3 +80,37 @@ test('no connection is status 0', async () => {
   deps.fetch.mockRejectedValueOnce(new Error('offline') as never);
   await expect(api.game()).rejects.toMatchObject({ status: 0, code: 'NETWORK' });
 });
+
+// With Expo's own multipart code: the first TestFlight build sent { uri } parts, which it refuses.
+test('a recording becomes a multipart body that Expo’s fetch can send', async () => {
+  const { convertFormDataAsync } = jest.requireActual('expo/src/winter/fetch/convertFormData');
+  // The phone's FormData (React Native's with Expo's patch), not Node's.
+  const RN = jest.requireActual('react-native/Libraries/Network/FormData').default;
+  jest.requireActual('expo/src/winter/FormData').installFormDataPatch(RN);
+  const node = globalThis.FormData;
+  globalThis.FormData = RN;
+  const { api, deps } = make({
+    ok: true,
+    status: 200,
+    json: async () => ({ transcript: 'x', suggestions: [] }),
+  });
+  const bytes = new Uint8Array([0, 0, 0, 20, 0x66, 0x74, 0x79, 0x70]);
+  await api.voice({ name: 'audio.m4a', type: 'audio/mp4', bytes: async () => bytes });
+  const body = ((deps.fetch.mock.calls[0] as unknown[])[1] as RequestInit).body;
+  const sent = await convertFormDataAsync(body, 'XX');
+  globalThis.FormData = node;
+  const text = String.fromCharCode(...sent.body);
+  expect(text).toContain('name="audio"; filename="audio.m4a"');
+  expect(text).toContain('content-type: audio/mp4');
+  expect(text).toMatch(/ftyp|RIFF/);
+  await expect(
+    convertFormDataAsync({ entries: () => [['audio', { uri: 'file:///a.m4a' }]] }, 'XX'),
+  ).rejects.toThrow('Unsupported FormDataPart');
+});
+
+test('an unreadable recording is not called a lost connection', async () => {
+  const { api, deps } = make({});
+  const broken = { name: 'a', type: 'b', bytes: async () => Promise.reject(new Error('gone')) };
+  await expect(api.voice(broken)).rejects.toThrow('gone');
+  expect(deps.fetch).not.toHaveBeenCalled();
+});

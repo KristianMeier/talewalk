@@ -38,6 +38,9 @@ export type SocialToken = {
   code?: string;
 };
 
+/** A file for an upload, in the shape Expo's fetch understands. */
+export type FilePart = { name: string; type: string; bytes: () => Promise<Uint8Array> };
+
 export type Deps = {
   baseUrl: string;
   cookie: () => string | null;
@@ -173,10 +176,12 @@ export function createApi(deps: Deps) {
       IdeasResponse.parse(
         await request('POST', '/ai/habit-ideas', { goal }, { timeout: AI_TIMEOUT_MS }),
       ),
-    voice: async (uri: string) => {
+    /** `part` is read into memory first: an unreadable file must not look like a lost connection. */
+    voice: async (part: FilePart) => {
+      const bytes = await part.bytes();
       const form = new FormData();
-      // React Native's file part; not in the DOM types.
-      form.append('audio', { uri, name: 'audio.m4a', type: 'audio/mp4' } as unknown as Blob);
+      // Expo's fetch takes parts with bytes(); React Native's { uri } parts make it throw.
+      form.append('audio', { ...part, bytes: async () => bytes } as unknown as Blob);
       return VoiceResponse.parse(
         await request('POST', '/ai/voice-checkin', form, { timeout: AI_TIMEOUT_MS }),
       );

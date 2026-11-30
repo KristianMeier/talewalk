@@ -5,7 +5,7 @@ import { Linking, ScrollView, View } from 'react-native';
 import { Button, Group, Icon, Notice, SwitchRow, T } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
-import { deleteRecording, micNotAsked, useRecorder } from '@/lib/recorder';
+import { deleteRecording, micNotAsked, recordingPart, useRecorder } from '@/lib/recorder';
 import { useApp } from '@/state/app';
 import { C, S } from '@/theme';
 
@@ -27,7 +27,7 @@ export default function Voice() {
     if (!uri) return setError(t.voice.failed);
     setBusy(true);
     try {
-      const r = await api.voice(uri);
+      const r = await api.voice(recordingPart(uri));
       const open = r.suggestions.filter(
         (s) =>
           !game?.days
