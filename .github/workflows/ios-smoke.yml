@@ -104,10 +104,14 @@ jobs:
           curl -fsSL https://get.maestro.mobile.dev 2>/dev/null | bash > /dev/null 2>&1
           export PATH="$PATH:$HOME/.maestro/bin"
           maestro --device "$UDID" test "apps/mobile/.maestro/$FLOW.yaml" --debug-output out/maestro
+      - name: Stack of the running app
+        if: failure()
+        run: sample Talewalk 3 -file out/sample.txt || true
       - name: Collect evidence
         if: always()
         run: |
           mkdir -p out
+          find out -name device-simulator.log -delete
           [ -n "$UDID" ] && xcrun simctl io "$UDID" screenshot out/end.png || true
           cp ~/Library/Logs/DiagnosticReports/*alewalk* out/ 2>/dev/null || true
           tail -c 200000 apps/mobile/xcodebuild.log > out/xcodebuild-tail.log 2>/dev/null || true
