@@ -1,0 +1,127 @@
+// Fills an EXISTING, empty email account with three weeks of data, for App Review.
+// Usage (from apps/api, with DATABASE_URL in the environment):
+//   node --conditions=@talewalk/source --import tsx scripts/seed-review.ts <email>
+// It never creates an account, and refuses one that already has habits.
+import {
+  addDays,
+  dateRange,
+  localDateOf,
+  mondayOf,
+  templateChapter,
+  weekNumber,
+} from '@talewalk/shared';
+import { and, eq } from 'drizzle-orm';
+import { getDb } from '../src/db/client.js';
+import * as t from '../src/db/schema.js';
+import { refreshGame } from '../src/services/game.js';
+
+const TZ = 'Europe/Copenhagen';
+const email = process.argv[2]?.toLowerCase();
+if (!email) throw new Error('Give the email of the review account');
+const db = getDb();
+const [user] = await db
+  .select()
+  .from(t.users)
+  .where(and(eq(t.users.email, email), eq(t.users.isGuest, false)));
+if (!user) throw new Error('No such account. Create it in the app first.');
+if ((await db.select().from(t.habits).where(eq(t.habits.userId, user.id))).length) {
+  throw new Error('The account already has habits. Nothing was changed.');
+}
+
+const today = localDateOf(new Date(), TZ);
+const start = addDays(mondayOf(today), -21);
+await db
+  .insert(t.profiles)
+  .values({
+    userId: user.id,
+    characterType: 'owl',
+    characterName: 'Mossy',
+    characterColor: 'teal',
+    timezone: TZ,
+  })
+  .onConflictDoNothing();
+const habits = await db
+  .insert(t.habits)
+  .values(
+    [
+      ['Read ten pages', 'When I have made evening tea, I will read', 'book.fill', 'indigo'],
+      [
+        'Water the plants',
+        'When I have had morning coffee, I will water the plants',
+        'leaf.fill',
+        'moss',
+      ],
+      [
+        'Write three lines',
+        'When I have cleared the table, I will write three lines',
+        'pencil',
+        'coral',
+      ],
+    ].map(([name, cue, icon, color], i) => ({
+      userId: user.id,
+      name: name ?? '',
+      cue: cue ?? '',
+      size: '2 minutes',
+      schedule: { type: 'daily' as const },
+      icon: icon ?? '',
+      color: color ?? '',
+      sortOrder: i + 1,
+    })),
+  )
+  .returning();
+const days = dateRange(start, addDays(today, -1));
+await db
+  .insert(t.dayPlans)
+  .values(
+    [...days, today].map((localDate) => ({
+      userId: user.id,
+      localDate,
+      habitIds: habits.map((h) => ({ id: h.id })),
+    })),
+  )
+  .onConflictDoNothing();
+// Nearly every day, with one missed day and a comeback.
+const missed = addDays(start, 4);
+await db.insert(t.checkins).values(
+  days
+    .filter((d) => d !== missed)
+    .flatMap((localDate, i) =>
+      habits
+        .filter((_, h) => (i + h) % 4 !== 3)
+        .map((h, n) => ({
+          userId: user.id,
+          habitId: h.id,
+          localDate,
+          checkedAt: new Date(`${localDate}T${String(7 + n * 5).padStart(2, '0')}:00:00Z`),
+        })),
+    ),
+);
+const { state, history } = await refreshGame(db, user.id, TZ, today);
+for (let w = 0; w < 3; w++) {
+  const monday = addDays(start, w * 7);
+  const week = new Set(dateRange(monday, addDays(monday, 6)));
+  const number = weekNumber(state.seasonStartedOn ?? start, monday);
+  const chapter = templateChapter({
+    locale: 'en',
+    characterName: 'Mossy',
+    stages: state.stageDates.filter((d) => week.has(d)).length,
+    habits: habits.map((h) => ({
+      name: h.name,
+      days: history.checkins.filter((c) => c.habitId === h.id && week.has(c.date)).length,
+    })),
+    comeback: state.comebackDates.some((d) => week.has(d)),
+    mapStage: state.mapStage,
+    weekNumber: number,
+  });
+  await db
+    .insert(t.chapters)
+    .values({
+      userId: user.id,
+      seasonNumber: 1,
+      weekNumber: number,
+      ...chapter,
+      source: 'template',
+    })
+    .onConflictDoNothing();
+}
+console.log(`Seeded: stage ${state.mapStage}, level ${state.level}, 3 chapters.`);
