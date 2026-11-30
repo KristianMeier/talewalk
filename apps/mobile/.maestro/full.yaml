@@ -5,8 +5,7 @@ appId: app.talewalk
     clearKeychain: true
     clearState: true
 - extendedWaitUntil:
-    visible:
-      id: guest
+    visible: 'Talewalk'
     timeout: 60000
 - takeScreenshot: out/01-welcome
 - scrollUntilVisible:

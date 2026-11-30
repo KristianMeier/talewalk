@@ -17,6 +17,15 @@ import { C, S } from '@/theme';
 
 type Variant = 'title' | 'heading' | 'body' | 'strong' | 'small';
 
+/** Big headings grow less, so a word never breaks in two; body text has no limit. */
+const MAX_SCALE: Record<Variant, number | undefined> = {
+  title: 1.5,
+  heading: 1.8,
+  body: undefined,
+  strong: undefined,
+  small: undefined,
+};
+
 /** System font with Dynamic Type. */
 export function T({
   v = 'body',
@@ -24,7 +33,13 @@ export function T({
   style,
   ...p
 }: TextProps & { v?: Variant; muted?: boolean }) {
-  return <Text {...p} style={[type[v], { color: muted ? C.muted : C.text }, style]} />;
+  return (
+    <Text
+      maxFontSizeMultiplier={MAX_SCALE[v]}
+      {...p}
+      style={[type[v], { color: muted ? C.muted : C.text }, style]}
+    />
+  );
 }
 
 export function Icon({

@@ -36,8 +36,8 @@ export const copy = {
     ],
     shots: [
       'The day: your ring, your streak and your habits',
+      'The chapter: your own week as a story',
       'The journey: a map of 66 stages along the coast',
-      'Choose who walks with you',
     ],
     map: 'Illustrated map: a path along the coast to a lighthouse',
     privacy: 'Privacy',
@@ -93,8 +93,8 @@ export const copy = {
     ],
     shots: [
       'Dagen: din ring, din streak og dine vaner',
+      'Kapitlet: din egen uge som fortælling',
       'Rejsen: et kort med 66 etaper langs kysten',
-      'Vælg, hvem der går med dig',
     ],
     map: 'Illustreret kort: en sti langs kysten til et fyrtårn',
     privacy: 'Privatliv',
