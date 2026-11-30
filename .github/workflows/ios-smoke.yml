@@ -1,4 +1,5 @@
 # Start test without a Mac (SPEC 16.9). Manual only: macOS minutes use a lot of the free quota.
+# The native build is cached; when only JavaScript changed, just the bundle is replaced.
 name: iOS smoke
 on:
   workflow_dispatch:
@@ -10,19 +11,24 @@ on:
       flow:
         description: Maestro flow in apps/mobile/.maestro (without .yaml)
         default: full
+      device:
+        description: Simulator name prefix (iPhone or iPad)
+        default: iPhone
 permissions:
   contents: read
 jobs:
   simulator:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 45
     env:
       EXPO_PUBLIC_DIAGNOSTICS: '1'
       EXPO_PUBLIC_API_URL: http://localhost:3917
-      MOCK_AI: 'true'
       EXPO_PUBLIC_TEST_CRASH: ${{ inputs.crash_test && '1' || '0' }}
       FLOW: ${{ inputs.crash_test && 'crash' || inputs.flow }}
+      DEVICE: ${{ inputs.device }}
+      MOCK_AI: 'true'
       MAESTRO_CLI_NO_ANALYTICS: '1'
+      APP: ${{ github.workspace }}/native/Talewalk.app
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -34,22 +40,32 @@ jobs:
           java-version: 21
       - run: npm ci
         working-directory: apps/mobile
-      - run: npx expo prebuild -p ios --no-install
-        working-directory: apps/mobile
-      - uses: actions/cache@v4
+      - id: native
+        uses: actions/cache@v4
         with:
-          path: apps/mobile/ios/Pods
-          key: pods-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json') }}
-      - run: pod install
-        working-directory: apps/mobile/ios
-      - name: Build (Release, simulator, unsigned)
-        working-directory: apps/mobile/ios
+          path: native
+          key: native-v2-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json', 'apps/mobile/app.config.ts', 'apps/mobile/locales/*', 'apps/mobile/assets/*.png', 'apps/mobile/src/widgets/today-widget.tsx') }}
+      - name: Build (Release, simulator, ad-hoc signature)
+        if: steps.native.outputs.cache-hit != 'true'
+        working-directory: apps/mobile
         run: |
+          npx expo prebuild -p ios --no-install
+          cd ios && pod install
+          grep -hoE "IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+" Talewalk.xcodeproj/project.pbxproj | sort | uniq -c
           set -o pipefail
           xcodebuild -workspace Talewalk.xcworkspace -scheme Talewalk -configuration Release \
-            -sdk iphonesimulator -arch arm64 ONLY_ACTIVE_ARCH=YES \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO > ../xcodebuild.log 2>&1 \
+            -sdk iphonesimulator -arch arm64 ONLY_ACTIVE_ARCH=YES -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO > ../xcodebuild.log 2>&1 \
             || { grep -E "error:|\*\* BUILD" ../xcodebuild.log | tail -40; exit 1; }
+          mkdir -p ../../../native
+          cp -R build/Build/Products/Release-iphonesimulator/Talewalk.app ../../../native/
+      - name: Replace the JavaScript bundle
+        if: steps.native.outputs.cache-hit == 'true'
+        working-directory: apps/mobile
+        run: |
+          npx expo export:embed --platform ios --dev false --entry-file node_modules/expo-router/entry.js \
+            --bundle-output "$APP/main.jsbundle" --assets-dest "$APP"
+          codesign --force --sign - --preserve-metadata=entitlements "$APP"
       - name: Start the API
         run: |
           npm ci
@@ -58,12 +74,10 @@ jobs:
           for i in $(seq 1 30); do curl -fs http://localhost:3917/api/health && break; sleep 1; done
       - name: Start in the simulator
         run: |
-          mkdir -p out
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          UDID=$(xcrun simctl list devices available -j | DEVICE="$DEVICE" python3 -c "import json,os,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith(os.environ['DEVICE'])][0])")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
-          APP=$(find apps/mobile/ios/build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" app.talewalk
           sleep 20
@@ -72,10 +86,9 @@ jobs:
             || { echo 'The app is not running'; exit 1; }
       - name: Maestro
         run: |
-          curl -fsSL https://get.maestro.mobile.dev | bash
+          curl -fsSL https://get.maestro.mobile.dev 2>/dev/null | bash > /dev/null 2>&1
           export PATH="$PATH:$HOME/.maestro/bin"
-          maestro --device "$UDID" test "apps/mobile/.maestro/$FLOW.yaml" \
-            --debug-output out/maestro
+          maestro --device "$UDID" test "apps/mobile/.maestro/$FLOW.yaml" --debug-output out/maestro
       - name: Collect evidence
         if: always()
         run: |
@@ -88,4 +101,5 @@ jobs:
         with:
           name: ios-smoke
           path: out
+          include-hidden-files: true
           retention-days: 7

@@ -1,14 +1,14 @@
 import '@/lib/install-fatal-errors';
 import '@/lib/zod-setup';
-import { type ErrorBoundaryProps, Stack } from 'expo-router';
+import { type ErrorBoundaryProps, router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { localeOf, texts } from '@talewalk/shared';
 import { Celebrations } from '@/components/celebration';
-import { Button, Skeleton, T } from '@/components/ui';
+import { Button, Icon, Skeleton, T } from '@/components/ui';
 import { DIAGNOSTICS } from '@/lib/config';
 import { AppProvider, useApp } from '@/state/app';
 import { C, HEADER, S } from '@/theme';
@@ -77,9 +77,22 @@ function Navigator() {
       presentation: 'modal',
       headerShown: true,
       title,
+      headerLeft: () => (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.common.close}
+          hitSlop={12}
+          onPress={() => router.back()}
+          testID="close"
+        >
+          <Icon name="xmark" size={20} />
+        </Pressable>
+      ),
     }) as const;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
+      {/* First, so it is what remains when a guard closes the current screen. */}
+      <Stack.Screen name="index" options={{ animation: 'none' }} />
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="welcome" />
       </Stack.Protected>
@@ -100,8 +113,10 @@ function Navigator() {
         <Stack.Screen name="ideas" options={sheet(t.ideas.title)} />
         <Stack.Screen name="consent" options={sheet('')} />
       </Stack.Protected>
-      <Stack.Screen name="email" options={sheet(t.auth.signIn)} />
-      <Stack.Screen name="forgot" options={sheet(t.auth.reset)} />
+      <Stack.Protected guard={status === 'ready' || status === 'signedOut'}>
+        <Stack.Screen name="email" options={sheet(t.welcome.email)} />
+        <Stack.Screen name="forgot" options={sheet(t.auth.reset)} />
+      </Stack.Protected>
       <Stack.Screen name="privacy" options={sheet(t.privacy.title)} />
     </Stack>
   );

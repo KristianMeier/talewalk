@@ -6,7 +6,7 @@ export default function Tabs() {
   const { t } = useApp();
   return (
     <NativeTabs tintColor={C.brand}>
-      <NativeTabs.Trigger name="(today)">
+      <NativeTabs.Trigger name="today">
         <NativeTabs.Trigger.Label>{t.tabs.today}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'checkmark.circle', selected: 'checkmark.circle.fill' }}

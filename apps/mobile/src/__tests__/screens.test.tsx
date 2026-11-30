@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 import { Consent } from '@/components/consent';
 import { ApiError } from '@/lib/api';
 import { type App, AppContext, errorText } from '@/state/app';
-import Today from '@/app/(tabs)/(today)/index';
+import Today from '@/app/(tabs)/today/index';
 import Journey from '@/app/(tabs)/journey/index';
 import Voice from '@/app/voice';
 
