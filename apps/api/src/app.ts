@@ -141,7 +141,7 @@ export function createApp(deps: AppDeps = defaultDeps()): Express {
   const user = requireUser(true);
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, commit: process.env['VERCEL_GIT_COMMIT_SHA'] ?? null });
+    res.json({ ok: true, app: 'talewalk', commit: process.env['VERCEL_GIT_COMMIT_SHA'] ?? null });
   });
   app.get('/api/auth-providers', (_req, res) => {
     const social = deps.auth().options.socialProviders;
