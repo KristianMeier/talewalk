@@ -190,5 +190,25 @@ export function withoutPush(config: ExpoConfig): ExpoConfig {
   });
 }
 
+/**
+ * expo-dev-client asks for the local network and allows plain HTTP, also in store builds. Only a
+ * development build needs that. Plain HTTP stays possible to localhost only (simulator tests).
+ */
+export function withoutDevNetwork(config: ExpoConfig, env: NodeJS.ProcessEnv): ExpoConfig {
+  if (env['EAS_BUILD_PROFILE'] === 'development') return config;
+  return withInfoPlist(config, (c) => {
+    delete c.modResults['NSLocalNetworkUsageDescription'];
+    delete c.modResults['NSBonjourServices'];
+    c.modResults['NSAppTransportSecurity'] = {
+      NSAllowsArbitraryLoads: false,
+      NSAllowsLocalNetworking: true,
+    };
+    return c;
+  });
+}
+
 export default ({ config }: ConfigContext): ExpoConfig =>
-  withoutPush(withWidgetCompliance(withSocialLogin(config as ExpoConfig, process.env)));
+  withoutDevNetwork(
+    withoutPush(withWidgetCompliance(withSocialLogin(config as ExpoConfig, process.env))),
+    process.env,
+  );
