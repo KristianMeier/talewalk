@@ -41,7 +41,7 @@ jobs:
       - run: npm ci
         working-directory: apps/mobile
       - id: native
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: native
           key: native-v2-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json', 'apps/mobile/app.config.ts', 'apps/mobile/locales/*', 'apps/mobile/assets/*.png', 'apps/mobile/src/widgets/today-widget.tsx') }}
@@ -59,6 +59,11 @@ jobs:
             || { grep -E "error:|\*\* BUILD" ../xcodebuild.log | tail -40; exit 1; }
           mkdir -p ../../../native
           cp -R build/Build/Products/Release-iphonesimulator/Talewalk.app ../../../native/
+      - if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: native
+          key: ${{ steps.native.outputs.cache-primary-key }}
       - name: Replace the JavaScript bundle
         if: steps.native.outputs.cache-hit == 'true'
         working-directory: apps/mobile

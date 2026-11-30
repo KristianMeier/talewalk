@@ -97,12 +97,15 @@ appId: app.talewalk
 - waitForAnimationToEnd
 - takeScreenshot: out/10-journey
 - swipe:
-    start: 50%, 85%
-    end: 50%, 30%
+    start: 50%, 55%
+    end: 50%, 15%
 - waitForAnimationToEnd
 - takeScreenshot: out/11-map
 - tapOn: 'Profile'
 - waitForAnimationToEnd
+- extendedWaitUntil:
+    notVisible: '.*Apple Intelligence.*'
+    timeout: 20000
 - takeScreenshot: out/12-profile
 - tapOn:
     id: settings
