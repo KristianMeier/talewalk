@@ -1,13 +1,26 @@
 import { APP_NAME } from '@talewalk/shared';
 import * as Application from 'expo-application';
 import { StyleSheet, Text, View } from 'react-native';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 export default function Start() {
+  const scale = useSharedValue(1);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const tap = Gesture.Tap().onEnd(() => {
+    scale.value = withSpring(scale.value === 1 ? 1.2 : 1);
+  });
   return (
-    <View style={styles.root}>
-      <Text style={styles.title}>{APP_NAME}</Text>
-      <Text testID="build">{`Build ${Application.nativeBuildVersion ?? '–'}`}</Text>
-    </View>
+    <GestureHandlerRootView style={styles.root}>
+      <GestureDetector gesture={tap}>
+        <Animated.View style={style}>
+          <Text style={styles.title}>{APP_NAME}</Text>
+        </Animated.View>
+      </GestureDetector>
+      <View>
+        <Text testID="build">{`Build ${Application.nativeBuildVersion ?? '–'}`}</Text>
+      </View>
+    </GestureHandlerRootView>
   );
 }
 
