@@ -5,19 +5,15 @@ appId: app.talewalk
     clearKeychain: true
     clearState: true
 - extendedWaitUntil:
-    visible: 'Talewalk'
+    visible: '.*Talewalk'
     timeout: 60000
 - takeScreenshot: out/01-welcome
-- scrollUntilVisible:
-    element:
-      id: age
-- tapOn:
-    id: age
 - scrollUntilVisible:
     element:
       id: guest
 - tapOn:
     id: guest
+- tapOn: 'I am 16 or older'
 - extendedWaitUntil:
     visible: 'Prologue'
     timeout: 30000

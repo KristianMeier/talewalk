@@ -1,10 +1,12 @@
 import { type Chapter, type GameResponse, type Profile, texts } from '@talewalk/shared';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Alert } from 'react-native';
 import type { ReactElement } from 'react';
 import { Consent } from '@/components/consent';
 import { ApiError } from '@/lib/api';
 import { type App, AppContext, errorText } from '@/state/app';
+import Welcome from '@/app/welcome';
 import Today from '@/app/(tabs)/today/index';
 import Journey from '@/app/(tabs)/journey/index';
 
@@ -204,4 +206,47 @@ test('every error has a text, never the raw one', () => {
     expect(errorText(e, t)).not.toContain('SQL');
     expect(errorText(e, t).length).toBeGreaterThan(5);
   }
+});
+
+describe('Welcome', () => {
+  const start = async (answer: string) => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation((_title, _text, buttons) => {
+      buttons?.find((b) => b.text === answer)?.onPress?.();
+    });
+    const startGuest = jest.fn(async () => 'done' as const);
+    await show(<Welcome />, { startGuest, api: { providers: jest.fn() } as never }).done;
+    return { alert, startGuest };
+  };
+
+  test.each([
+    ['email', '/email'],
+    ['log-in', '/email?mode=in'],
+  ])('%s opens the form after the age is confirmed', async (id, path) => {
+    await start(t.welcome.age);
+    await fireEvent.press(screen.getByTestId(id));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith(path));
+  });
+
+  test('a guest can start without an account', async () => {
+    const { startGuest } = await start(t.welcome.age);
+    await fireEvent.press(screen.getByTestId('guest'));
+    await waitFor(() => expect(startGuest).toHaveBeenCalledTimes(1));
+  });
+
+  test('the age is asked once, whichever way in', async () => {
+    const { alert } = await start(t.welcome.age);
+    await fireEvent.press(screen.getByTestId('email'));
+    await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
+    await fireEvent.press(screen.getByTestId('log-in'));
+    await waitFor(() => expect(router.push).toHaveBeenCalledTimes(2));
+    expect(alert).toHaveBeenCalledTimes(1);
+  });
+
+  test.each(['email', 'log-in', 'guest'])('under 16 gets no further with %s', async (id) => {
+    const { startGuest } = await start(t.welcome.ageNo);
+    await fireEvent.press(screen.getByTestId(id));
+    expect(await screen.findByText(t.welcome.ageText)).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(startGuest).not.toHaveBeenCalled();
+  });
 });

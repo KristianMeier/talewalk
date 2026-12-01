@@ -8,9 +8,9 @@ import { errorText, useApp } from '@/state/app';
 import { S } from '@/theme';
 
 /** Signing in (upgrade = false), or moving a guest's journey to an account. */
-export function EmailForm({ upgrade }: { upgrade: boolean }) {
+export function EmailForm({ upgrade, signIn = false }: { upgrade: boolean; signIn?: boolean }) {
   const { api, authenticate, locale, t } = useApp();
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(signIn ? 1 : 0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
