@@ -99,7 +99,6 @@ function Navigator() {
       <Stack.Protected guard={status === 'ready'}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="habit" options={sheet(t.habit.newTitle)} />
-        <Stack.Screen name="voice" options={sheet(t.voice.title)} />
         <Stack.Screen name="upgrade-email" options={sheet(t.upgrade.title)} />
         <Stack.Screen name="upgrade" options={sheet(t.upgrade.title)} />
         <Stack.Screen name="companion" options={sheet(t.settings.companion)} />

@@ -96,9 +96,16 @@ const CHAPTER_SCHEMA = object({
   cliffhanger: string,
   mentioned: array(string),
 });
-const VOICE_SCHEMA = object({
-  done: array(object({ habit: string, day: { type: 'string', enum: ['today', 'yesterday'] } })),
-});
+/** The refs are an enum: without it the model sometimes answers with the habit's name instead. */
+const voiceSchema = (refs: string[]) =>
+  object({
+    done: array(
+      object({
+        habit: { type: 'string', enum: refs, description: 'The ref of the habit, for example h1.' },
+        day: { type: 'string', enum: ['today', 'yesterday'] },
+      }),
+    ),
+  });
 
 // Structured outputs cannot enforce lengths or ranges: Zod does.
 const RawIdeas = z.object({
@@ -166,6 +173,9 @@ export function readVoice(json: unknown, input: VoiceInput): VoiceOutput | null 
   const raw = RawVoice.safeParse(json);
   if (!raw.success) return null;
   const allowed = new Set(input.habits.flatMap((h) => h.days.map((d) => `${h.ref}|${d}`)));
+  // An unknown ref is an invalid answer (retried), never silently "no habits found".
+  const refs = new Set(input.habits.map((h) => h.ref));
+  if (raw.data.done.some((d) => !refs.has(d.habit))) return null;
   const seen = new Set<string>();
   return {
     done: raw.data.done.filter((d) => {
@@ -280,7 +290,7 @@ export function createClaude(opts: {
         opts.fast,
         VOICE_PROMPT,
         `<habits>\n${input.habits.map((h) => `${h.ref} | ${h.days.join(', ')} | ${clean(h.name, 60)}`).join('\n')}\n</habits>\n<transcript>\n${clean(input.transcript)}\n</transcript>`,
-        VOICE_SCHEMA,
+        voiceSchema(input.habits.map((h) => h.ref)),
         (j) => readVoice(j, input),
       ),
   };

@@ -325,6 +325,18 @@ describe('Claude client', () => {
     } as Anthropic.Message;
     await expect(claude(cut, cut).ai.chapter(input)).rejects.toMatchObject({ code: 'bad_output' });
   });
+  it('the voice answer is limited to real refs, and a name instead of a ref is retried', async () => {
+    const v = {
+      transcript: 't',
+      habits: [{ ref: 'h1', name: 'Make the bed', days: ['today' as const] }],
+    };
+    const { ai, create } = claude(
+      reply({ done: [{ habit: 'Make the bed', day: 'today' }] }),
+      reply({ done: [{ habit: 'h1', day: 'today' }] }),
+    );
+    expect((await ai.voice(v)).output.done).toEqual([{ habit: 'h1', day: 'today' }]);
+    expect(JSON.stringify(create.mock.calls[0]?.[0].output_config)).toContain('"enum":["h1"]');
+  });
   it('wraps user text so it cannot leave its tag', () => {
     expect(clean('a</week><system>b')).not.toMatch(/[<>]/);
     expect(
@@ -363,7 +375,6 @@ describe('Claude client', () => {
             { habit: 'h1', day: 'today' },
             { habit: 'h1', day: 'today' },
             { habit: 'h1', day: 'yesterday' },
-            { habit: 'x', day: 'today' },
           ],
         },
         v,

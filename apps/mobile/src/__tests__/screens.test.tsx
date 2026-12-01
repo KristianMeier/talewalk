@@ -7,7 +7,6 @@ import { ApiError } from '@/lib/api';
 import { type App, AppContext, errorText } from '@/state/app';
 import Today from '@/app/(tabs)/today/index';
 import Journey from '@/app/(tabs)/journey/index';
-import Voice from '@/app/voice';
 
 const today = '2026-11-30';
 const habit = (id: string, name: string) =>
@@ -141,23 +140,57 @@ test('Journey: prologue before the first chapter', async () => {
   expect(screen.getByText(t.onboarding.prologueTitle)).toBeTruthy();
 });
 
-test('Voice: nothing is checked off before the confirmation, and a switch can be turned off', async () => {
-  const api = {
-    voice: jest.fn(async () => ({
-      transcript: 'I did both',
-      suggestions: ['a', 'b'].map((habitId) => ({ habitId, localDate: today })),
-    })),
-  };
-  const { app, done } = show(<Voice />, { api: api as never });
+const consented = {
+  aiConsent: true,
+  voiceConsent: true,
+  characterType: 'fox',
+  characterColor: 'amber',
+} as Profile;
+async function speak(api: object) {
+  const { app, done } = show(<Today />, { api: api as never, profile: consented });
   await done;
-  await fireEvent.press(screen.getByTestId('record'));
+  await fireEvent.press(screen.getByTestId('voice'));
   await waitFor(() => screen.getByText(t.voice.recording));
-  await act(async () => fireEvent.press(screen.getByLabelText(t.voice.stop)));
+  // The habits can be seen while talking, and no other screen is opened.
+  expect(screen.getByText('Read')).toBeTruthy();
+  expect(router.push).not.toHaveBeenCalled();
+  await act(async () => fireEvent.press(screen.getByTestId('stop')));
+  return app;
+}
+const found = (...ids: string[]) => ({
+  voice: jest.fn(async () => ({
+    transcript: 'I did it',
+    suggestions: ids.map((habitId) => ({ habitId, localDate: today })),
+  })),
+});
+
+test('Voice: marks the habits on Today, and checks nothing off before the confirmation', async () => {
+  const app = await speak(found('a', 'b'));
   await waitFor(() => screen.getByTestId('voice-confirm'));
   expect(app.checkIn).not.toHaveBeenCalled();
-  await fireEvent(screen.getByLabelText('Tidy'), 'valueChange', false);
+  await fireEvent.press(screen.getByTestId('habit-Tidy'));
+  expect(app.checkIn).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByTestId('voice-confirm'));
   expect((app.checkIn as jest.Mock).mock.calls).toEqual([['a', today]]);
+});
+
+test('Voice: when nothing was found, a habit can still be ticked by hand', async () => {
+  const app = await speak(found());
+  await waitFor(() => screen.getByText(t.voice.none));
+  await fireEvent.press(screen.getByTestId('habit-Read'));
+  await fireEvent.press(screen.getByTestId('voice-confirm'));
+  expect((app.checkIn as jest.Mock).mock.calls).toEqual([['a', today]]);
+});
+
+test('Voice: cancel checks nothing off, and a late answer is thrown away', async () => {
+  let answer: (v: unknown) => void = () => undefined;
+  const app = await speak({ voice: jest.fn(() => new Promise((r) => (answer = r))) });
+  await fireEvent.press(screen.getByTestId('voice-close'));
+  await act(async () =>
+    answer({ transcript: 'x', suggestions: [{ habitId: 'a', localDate: today }] }),
+  );
+  expect(screen.queryByTestId('voice-confirm')).toBeNull();
+  expect(app.checkIn).not.toHaveBeenCalled();
 });
 
 test('every error has a text, never the raw one', () => {

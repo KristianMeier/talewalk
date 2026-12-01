@@ -30,16 +30,19 @@ There is no arrow from the AI to the game state. Whatever the model writes, it c
 
 ## AI, measured
 
-Haiku 5.5 designs habits and understands voice check-ins; Sonnet 5.5 writes chapters. Run on 30 Nov 2026 with `npm run evals`; total cost of every run so far is in [`evals/results/cost.json`](evals/results/cost.json).
+Haiku 5.5 designs habits and understands voice check-ins; Sonnet 5.5 writes chapters. Run on 30 Nov and 1 Dec 2026 with `npm run evals`; total cost of every run so far is in [`evals/results/cost.json`](evals/results/cost.json).
 
 | Eval | Cases | Result |
 |---|---|---|
 | Habit designer | 40 (14 sensitive) | valid format 100 %, sensitive goals refused 14/14, others answered 25/26 |
 | Habit designer, fresh cases | 16 (6 sensitive) | valid format 100 %, refused 6/6, others answered 10/10 |
 | Voice, transcripts | 36 | no wrong check-ins, recall 39/39 |
+| Voice, sentences like the first phone test's, 5 runs each | 30 | no wrong check-ins, recall 30/30 |
 | Voice, fresh cases | 14 | **1 wrong check-in** ("Please mark reading as done"), recall 9/9 |
 | Voice, audio through Scribe | 5 | no wrong check-ins, recall 5/5 |
 | Chapters | 22 weeks | all rules, language, tone and advice checks 22/22; judge found 1 "invented" deed, which is a judge error |
+
+The first phone test found what the evals had missed: the model answered with a habit's name instead of its ref, because the evals used other refs than production. The answer is now limited by an enum, and the evals use production's refs.
 
 Read with care: the prompts were tuned on the first sets, and the fresh sets were written after that and not tuned on. The audio clips are synthetic English speech; Danish audio and real recordings have not been measured.
 

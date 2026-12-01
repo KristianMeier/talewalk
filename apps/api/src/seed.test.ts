@@ -10,7 +10,9 @@ it('fills an empty account once, and never an account with data', async () => {
   await expect(seedReview(db, email)).rejects.toThrow('already has habits');
   await expect(seedReview(db, 'nobody@example.com')).rejects.toThrow('No such account');
   const { body } = await agent.get('/api/game').expect(200);
-  expect(body.state.mapStage).toBe(20);
+  // 20 on a Monday, one more for each day of the week after it.
+  expect(body.state.mapStage).toBeGreaterThanOrEqual(20);
+  expect(body.state.mapStage).toBeLessThanOrEqual(26);
   expect((await agent.post('/api/chapters/current').send({})).body.chapters).toHaveLength(3);
   await close();
 });

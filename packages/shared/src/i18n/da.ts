@@ -369,7 +369,10 @@ export const da: Texts = {
   },
   voice: {
     title: 'Kryds af med stemmen',
-    hint: 'For eksempel: “Jeg vandede planterne og læste ti sider”',
+    hint: 'Sig, hvad du har gjort. Dine vaner står lige nedenunder.',
+    review: 'De markerede vaner krydses af, når du bekræfter. Tryk på en for at ændre den.',
+    confirmCount: (n) => (n === 1 ? 'Kryds 1 vane af' : `Kryds ${n} vaner af`),
+    suggested: 'Bliver krydset af',
     start: 'Start optagelse',
     stop: 'Stop optagelse',
     recording: 'Optager',

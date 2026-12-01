@@ -22,6 +22,8 @@ export function HabitRow(p: {
   onCheck: () => void;
   onUndo: () => void;
   onEdit: () => void;
+  /** While a voice answer is being reviewed: ticked or not, and what a tap does. */
+  review?: { on: boolean; toggle: () => void } | undefined;
 }) {
   const { t } = useApp();
   const reduce = useReducedMotion();
@@ -67,8 +69,8 @@ export function HabitRow(p: {
         testID={`habit-${p.habit.name}`}
         accessibilityRole="checkbox"
         accessibilityLabel={p.habit.name}
-        accessibilityHint={p.habit.cue || undefined}
-        accessibilityState={{ checked: p.done }}
+        accessibilityHint={p.review?.on ? t.voice.suggested : p.habit.cue || undefined}
+        accessibilityState={{ checked: p.review ? p.review.on : p.done }}
         accessibilityActions={[
           { name: 'edit', label: t.today.edit },
           ...(p.done ? [{ name: 'undo', label: t.today.undo }] : []),
@@ -77,8 +79,8 @@ export function HabitRow(p: {
           e.nativeEvent.actionName === 'undo' ? p.onUndo() : p.onEdit()
         }
         onLongPress={p.onEdit}
-        onPress={p.done ? p.onUndo : p.onCheck}
-        style={st.row}
+        onPress={p.review ? p.review.toggle : p.done ? p.onUndo : p.onCheck}
+        style={[st.row, p.review?.on && { backgroundColor: C.warm }]}
       >
         <View style={[st.icon, { backgroundColor: color }]}>
           <Icon name={p.habit.icon} size={20} color="#ffffff" />
@@ -93,9 +95,9 @@ export function HabitRow(p: {
         </View>
         <Animated.View style={pop}>
           <Icon
-            name={p.done ? 'checkmark.circle.fill' : 'circle'}
+            name={p.done ? 'checkmark.circle.fill' : p.review?.on ? 'checkmark.circle' : 'circle'}
             size={30}
-            color={p.done ? C.brand : C.muted}
+            color={p.done || p.review?.on ? C.brand : C.muted}
           />
         </Animated.View>
       </Pressable>

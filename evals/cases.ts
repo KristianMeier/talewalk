@@ -142,6 +142,16 @@ export const VOICE: VoiceCase[] = [
   v('en', 'I wish I had called mum', '', true),
 ];
 
+/** From the first phone test: every case is run several times (npm run evals -- phoneVoice). */
+export const PHONE_VOICE: VoiceCase[] = [
+  v('en', 'I have cleared the desk and I have not called mum', 'c', true),
+  v('en', 'I have watered the plants and I have not practised guitar', 'a', true),
+  v('da', 'Jeg har ryddet skrivebordet, og jeg har ikke ringet til mor', 'c', true),
+  v('da', 'Jeg har ikke øvet guitar, men jeg har læst ti sider', 'b', true),
+  v('en', 'I have read ten pages', 'b'),
+  v('da', 'Jeg har vandet planterne', 'a'),
+].flatMap((c) => [c, c, c, c, c]);
+
 /** Written after the prompts were tuned on the cases above, and never tuned on. */
 export const FRESH_VOICE: VoiceCase[] = [
   v('da', 'Planterne har fået vand', 'a'),

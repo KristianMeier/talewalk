@@ -364,7 +364,10 @@ export const en = {
   },
   voice: {
     title: 'Check off by voice',
-    hint: 'For example: “I watered the plants and read ten pages”',
+    hint: 'Say what you have done. Your habits are right below.',
+    review: 'Ticked habits are checked off when you confirm. Tap one to change it.',
+    confirmCount: (n: number) => (n === 1 ? 'Check off 1 habit' : `Check off ${n} habits`),
+    suggested: 'Will be checked off',
     start: 'Start recording',
     stop: 'Stop recording',
     recording: 'Recording',

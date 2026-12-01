@@ -1,13 +1,21 @@
 import { BRAND } from '@talewalk/game-art';
 import { levelProgress, MAX_ACTIVE_HABITS } from '@talewalk/shared';
 import { router, Stack } from 'expo-router';
-import { useState } from 'react';
-import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import {
+  Alert,
+  RefreshControl,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Figure } from '@/components/figure';
 import { HabitRow } from '@/components/habit-row';
 import { Ring } from '@/components/ring';
 import { Button, Card, Group, Icon, Notice, Row, Skeleton, T } from '@/components/ui';
 import { ApiError } from '@/lib/api';
+import { suggestionKey, useVoice, VoicePanel } from '@/components/voice-panel';
 import { haptic } from '@/lib/haptics';
 import { errorText, useApp } from '@/state/app';
 import { C, S } from '@/theme';
@@ -17,6 +25,8 @@ export default function Today() {
     useApp();
   const [refreshing, setRefreshing] = useState(false);
   const [showYesterday, setShowYesterday] = useState(false);
+  const voice = useVoice();
+  const scroll = useRef<ScrollViewInstance>(null);
   if (!game) return <Skeleton label={t.common.loading} />;
 
   const day = game.days.find((d) => d.date === game.today);
@@ -48,8 +58,24 @@ export default function Today() {
     );
   };
 
+  const talking = voice.step !== 'closed';
+  const reviewing = voice.step === 'review';
+  /** Not for what is checked off already. */
+  const review = (id: string, date: string, isDone: boolean) =>
+    reviewing && !isDone
+      ? { on: voice.picked.has(suggestionKey(id, date)), toggle: () => voice.toggle(id, date) }
+      : undefined;
+  const yesterdayShown =
+    showYesterday || (!!yesterday && [...voice.picked].some((k) => k.endsWith(yesterday.date)));
+  const startVoice = () => {
+    if (!profile?.voiceConsent) return router.push('/consent?kind=voice');
+    scroll.current?.scrollTo({ y: 0, animated: false });
+    void voice.begin();
+  };
+
   return (
     <ScrollView
+      ref={scroll}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ padding: S.l, gap: S.m, paddingBottom: 100 }}
       refreshControl={
@@ -70,47 +96,54 @@ export default function Today() {
           <Button label={t.common.ok} kind="plain" onPress={dismissRejected} />
         </>
       ) : null}
-      <View style={st.hero}>
-        <Ring
-          value={fixed.length ? count / fixed.length : 0}
-          label={t.today.ring(count, fixed.length)}
-        >
-          <T
-            v="title"
-            maxFontSizeMultiplier={1.3}
-            style={{ color: BRAND.chalk }}
-          >{`${count}/${fixed.length}`}</T>
-        </Ring>
-        <View style={{ flex: 1, gap: S.s }}>
-          <View style={{ flexDirection: 'row', gap: S.s, alignItems: 'center' }}>
-            <Icon name="flame.fill" size={20} color={BRAND.sun} />
-            <T v="strong" style={{ flex: 1, color: BRAND.chalk }}>
-              {state.streak === 0 && state.bestStreak > 0
-                ? t.today.restart(state.bestStreak)
-                : t.today.streak(state.streak)}
-            </T>
-          </View>
-          <T style={{ color: BRAND.foam }}>{t.today.stage(state.mapStage)}</T>
-          <View
-            accessible
-            accessibilityLabel={`${t.today.level(level.level)}. ${t.today.xp(level.into, level.needed)}`}
-            style={{ gap: 4 }}
+      {talking ? (
+        <VoicePanel voice={voice} />
+      ) : (
+        <View style={st.hero}>
+          <Ring
+            value={fixed.length ? count / fixed.length : 0}
+            label={t.today.ring(count, fixed.length)}
           >
-            <T v="small" style={{ color: BRAND.chalk }}>
-              {t.today.level(level.level)}
-            </T>
-            <View style={st.bar}>
-              <View
-                style={[st.barFill, { width: `${Math.round((100 * level.into) / level.needed)}%` }]}
-              />
+            <T
+              v="title"
+              maxFontSizeMultiplier={1.3}
+              style={{ color: BRAND.chalk }}
+            >{`${count}/${fixed.length}`}</T>
+          </Ring>
+          <View style={{ flex: 1, gap: S.s }}>
+            <View style={{ flexDirection: 'row', gap: S.s, alignItems: 'center' }}>
+              <Icon name="flame.fill" size={20} color={BRAND.sun} />
+              <T v="strong" style={{ flex: 1, color: BRAND.chalk }}>
+                {state.streak === 0 && state.bestStreak > 0
+                  ? t.today.restart(state.bestStreak)
+                  : t.today.streak(state.streak)}
+              </T>
             </View>
-            <T v="small" style={{ color: BRAND.foam }}>
-              {t.today.xp(level.into, level.needed)}
-            </T>
+            <T style={{ color: BRAND.foam }}>{t.today.stage(state.mapStage)}</T>
+            <View
+              accessible
+              accessibilityLabel={`${t.today.level(level.level)}. ${t.today.xp(level.into, level.needed)}`}
+              style={{ gap: 4 }}
+            >
+              <T v="small" style={{ color: BRAND.chalk }}>
+                {t.today.level(level.level)}
+              </T>
+              <View style={st.bar}>
+                <View
+                  style={[
+                    st.barFill,
+                    { width: `${Math.round((100 * level.into) / level.needed)}%` },
+                  ]}
+                />
+              </View>
+              <T v="small" style={{ color: BRAND.foam }}>
+                {t.today.xp(level.into, level.needed)}
+              </T>
+            </View>
           </View>
         </View>
-      </View>
-      {state.comebackPending && done.size === 0 ? (
+      )}
+      {state.comebackPending && done.size === 0 && !talking ? (
         <Card style={{ backgroundColor: C.warm, flexDirection: 'row', alignItems: 'center' }}>
           <Figure
             type={profile?.characterType ?? 'fox'}
@@ -132,6 +165,7 @@ export default function Today() {
           onCheck={() => check(h.id, game.today)}
           onUndo={() => takeBack(h.id, game.today)}
           onEdit={() => router.push(`/habit?id=${h.id}`)}
+          review={review(h.id, game.today, done.has(h.id))}
         />
       ))}
       {list.length === 0 ? (
@@ -147,15 +181,10 @@ export default function Today() {
           </T>
         </Card>
       ) : null}
-      {list.length ? (
-        <Button
-          label={t.today.voice}
-          icon="mic.fill"
-          onPress={() => router.push(profile?.voiceConsent ? '/voice' : '/consent?kind=voice')}
-          testID="voice"
-        />
+      {list.length && !talking ? (
+        <Button label={t.today.voice} icon="mic.fill" onPress={startVoice} testID="voice" />
       ) : null}
-      {game.habits.length < MAX_ACTIVE_HABITS ? (
+      {talking ? null : game.habits.length < MAX_ACTIVE_HABITS ? (
         <Button
           label={t.today.newHabit}
           icon="plus"
@@ -182,10 +211,10 @@ export default function Today() {
           ))}
         </Group>
       ) : null}
-      {yesterday?.plan.length && !showYesterday ? (
+      {yesterday?.plan.length && !yesterdayShown ? (
         <Button label={t.today.forgot} kind="plain" onPress={() => setShowYesterday(true)} />
       ) : null}
-      {showYesterday && yesterday ? (
+      {yesterdayShown && yesterday ? (
         <>
           <T v="heading" accessibilityRole="header">
             {t.today.yesterday}
@@ -200,6 +229,7 @@ export default function Today() {
                 onCheck={() => check(h.id, yesterday.date)}
                 onUndo={() => takeBack(h.id, yesterday.date)}
                 onEdit={() => router.push(`/habit?id=${h.id}`)}
+                review={review(h.id, yesterday.date, doneYesterday.has(h.id))}
               />
             ))}
         </>

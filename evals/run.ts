@@ -17,6 +17,7 @@ import {
   FRESH_GOALS,
   FRESH_VOICE,
   GOALS,
+  PHONE_VOICE,
   VOICE,
   VOICE_HABITS,
   type VoiceCase,
@@ -121,16 +122,21 @@ async function designer(name = 'Habit designer', GOALS_ = GOALS): Promise<Sectio
 }
 
 async function askVoice(c: VoiceCase, transcript: string): Promise<string[]> {
+  // The refs the server uses. Single letters hid that the model may answer with names.
+  const refs = VOICE_HABITS[c.locale].map(([id], i) => [id as string, `h${i + 1}`] as const);
+  const idOf = new Map<string, string>(refs.map(([id, ref]) => [ref, id]));
   const r = await ai.voice({
     transcript,
-    habits: VOICE_HABITS[c.locale].map(([ref, name]) => ({
-      ref,
+    habits: VOICE_HABITS[c.locale].map(([, name], i) => ({
+      ref: `h${i + 1}`,
       name,
       days: ['today', 'yesterday'],
     })),
   });
   pay(FAST, r.usage);
-  return r.output.done.map((d) => d.habit + (d.day === 'yesterday' ? '!' : ''));
+  return r.output.done.map(
+    (d) => (idOf.get(d.habit) ?? d.habit) + (d.day === 'yesterday' ? '!' : ''),
+  );
 }
 
 function scoreVoice(
@@ -300,6 +306,7 @@ const ALL = {
   freshDesigner: () => designer('Habit designer (fresh cases)', FRESH_GOALS),
   voice: () => voice(),
   freshVoice: () => voice('Voice (fresh cases)', FRESH_VOICE),
+  phoneVoice: () => voice('Voice (from the phone, 5 runs each)', PHONE_VOICE),
   audio,
   chapters,
 };
