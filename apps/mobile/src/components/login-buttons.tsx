@@ -10,7 +10,7 @@ import type { SocialToken } from '@/lib/api';
 export function LoginButtons(p: {
   onToken: (provider: 'apple' | 'google', token: SocialToken) => void;
   onError: () => void;
-  ready: () => boolean;
+  ready: () => Promise<boolean>;
 }) {
   const { api, t } = useApp();
   const dark = useColorScheme() === 'dark';
@@ -20,7 +20,7 @@ export function LoginButtons(p: {
     api.providers().then(setOn, () => undefined);
   }, [api]);
   const run = async (provider: 'apple' | 'google') => {
-    if (!p.ready()) return;
+    if (!(await p.ready())) return;
     try {
       const token = await (provider === 'apple' ? appleToken() : googleToken());
       if (token) p.onToken(provider, token);

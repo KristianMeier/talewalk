@@ -55,7 +55,7 @@ export default function Upgrade() {
         <>
           <T>{t.upgrade.text}</T>
           <LoginButtons
-            ready={() => true}
+            ready={async () => true}
             onToken={(p, token) => void run(() => social(p, token, true))}
             onError={() => setError(t.auth.socialFailed)}
           />

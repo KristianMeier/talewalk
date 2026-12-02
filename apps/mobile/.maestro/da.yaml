@@ -12,17 +12,13 @@ appId: app.talewalk
       id: guest
     timeout: 60000
 - takeScreenshot: out/da-01-welcome
-- scrollUntilVisible:
-    element:
-      id: age
 - tapOn:
-    id: age
-- tapOn:
-    id: email
+    id: log-in
+- tapOn: 'Jeg er fyldt 16 år'
 - extendedWaitUntil:
-    visible: 'Log ind'
+    visible:
+      id: field-password
     timeout: 15000
-- tapOn: 'Log ind'
 - tapOn:
     id: field-email
 - inputText: demo

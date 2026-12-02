@@ -8,7 +8,10 @@
     "base": {
       "node": "24.19.0",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://talewalk-api.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://talewalk-api.vercel.app",
+        "EXPO_PUBLIC_APPLE_SIGN_IN": "true",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "318095557471-lkjhr8274mm8adnl8utpi506ljhjj8tk.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "318095557471-adt4u4v4buhmj34klntc1iqhig8hp83l.apps.googleusercontent.com"
       }
     },
     "development": {

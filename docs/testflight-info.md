@@ -17,7 +17,7 @@ Talewalk turns small habits into a journey. Pick one to five habits. Every day y
 
 Please try: starting without an account, checking off habits (also in flight mode), the map, the chapters, checking off by voice, reminders and the widget. Tell us what is confusing or does not work.
 
-To look around with sample data: turn on "I am 16 or older", tap "Continue with email", choose "Sign in", and use demo / demo.
+To look around with sample data: tap "Sign in" at the bottom, confirm that you are 16 or older, and use demo / demo.
 
 In English and Danish (Profile > gear > Language). For people aged 16 and over.
 ```
@@ -61,9 +61,9 @@ kristiankassoemeier@gmail.com
 ```
 Talewalk is a habit app whose centre is a story: the user's own week becomes a chapter every Monday, and a companion walks one stage on an illustrated map per active day.
 
-No account is needed: turn on "I am 16 or older" and tap "Start without an account". The prologue is the first screen.
+No account is needed: tap "Start without an account" and confirm that you are 16 or older. The prologue is the first screen.
 
-To see several weeks of data: turn on "I am 16 or older", tap "Continue with email", choose "Sign in", and use demo / demo. Every sign-in gets its own private copy of the sample data, so it can also be deleted.
+To see several weeks of data: tap "Sign in" at the bottom, confirm that you are 16 or older, and use demo / demo. Every sign-in gets its own private copy of the sample data, so it can also be deleted.
 
 AI is optional and off by default. Text AI (Anthropic) and voice (ElevenLabs and Anthropic) have separate consent screens, shown before anything is sent: Profile > gear > AI. Everything works without them. Points, levels and streaks come from a deterministic rules engine; AI cannot change them. Every chapter can be reported and hidden.
 
