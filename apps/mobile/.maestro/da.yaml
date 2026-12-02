@@ -14,7 +14,6 @@ appId: app.talewalk
 - takeScreenshot: out/da-01-welcome
 - tapOn:
     id: log-in
-- tapOn: 'Jeg er fyldt 16 år'
 - extendedWaitUntil:
     visible:
       id: field-password

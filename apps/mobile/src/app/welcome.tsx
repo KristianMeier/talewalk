@@ -3,8 +3,8 @@ import { Canvas, Group, Path } from '@shopify/react-native-skia';
 import { MAP } from '@talewalk/game-art';
 import * as Application from 'expo-application';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoginButtons } from '@/components/login-buttons';
 import { Button, Notice, T } from '@/components/ui';
@@ -18,36 +18,10 @@ export default function Welcome() {
   const { t, startGuest, social } = useApp();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const confirmed = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const height = Math.min(200, width * 0.4);
-  /** Every way in asks for the age first, once, with the system's own dialog. */
-  const ready = () =>
-    new Promise<boolean>((resolve) => {
-      if (confirmed.current) return resolve(true);
-      setError('');
-      Alert.alert(t.welcome.ageTitle, t.welcome.ageText, [
-        {
-          text: t.welcome.ageNo,
-          style: 'cancel',
-          onPress: () => {
-            setError(t.welcome.ageText);
-            resolve(false);
-          },
-        },
-        {
-          text: t.welcome.age,
-          onPress: () => {
-            confirmed.current = true;
-            resolve(true);
-          },
-        },
-      ]);
-    });
-  const email = async (mode: 'up' | 'in') => {
-    if (await ready()) router.push(mode === 'in' ? '/email?mode=in' : '/email');
-  };
+  const email = (mode: 'up' | 'in') => router.push(mode === 'in' ? '/email?mode=in' : '/email');
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     setError('');
@@ -82,7 +56,7 @@ export default function Welcome() {
           <Button
             label={t.welcome.useEmail}
             disabled={busy}
-            onPress={() => void email('up')}
+            onPress={() => email('up')}
             testID="email"
           />
           <View style={st.or}>
@@ -93,7 +67,7 @@ export default function Welcome() {
             <View style={st.line} />
           </View>
           <LoginButtons
-            ready={ready}
+            ready={async () => true}
             onToken={(provider, token) => void run(() => social(provider, token, false))}
             onError={() => setError(t.auth.socialFailed)}
           />
@@ -101,9 +75,13 @@ export default function Welcome() {
             label={t.welcome.guest}
             kind="tinted"
             busy={busy}
-            onPress={() => void ready().then((ok) => (ok ? run(startGuest) : undefined))}
+            onPress={() => void run(startGuest)}
             testID="guest"
           />
+          {/* Who the app is for, said once instead of asked; it is also in the privacy policy. */}
+          <T v="small" muted style={st.center} testID="age-note">
+            {t.welcome.ageNote}
+          </T>
           <Button label={t.welcome.privacy} kind="plain" onPress={() => router.push('/privacy')} />
           {DIAGNOSTICS ? (
             <T v="small" muted style={st.center} testID="build">
@@ -116,7 +94,7 @@ export default function Welcome() {
         accessibilityRole="button"
         accessibilityLabel={`${t.welcome.haveAccount} ${t.auth.signIn}`}
         disabled={busy}
-        onPress={() => void email('in')}
+        onPress={() => email('in')}
         testID="log-in"
         style={[st.footer, { paddingBottom: Math.max(insets.bottom, S.l) }]}
       >

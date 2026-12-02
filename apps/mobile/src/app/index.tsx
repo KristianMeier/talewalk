@@ -9,8 +9,6 @@ export default function Start() {
       return <Redirect href="/today" />;
     case 'onboarding':
       return <Redirect href="/onboarding" />;
-    case 'age':
-      return <Redirect href="/age" />;
     default:
       return <Redirect href="/welcome" />;
   }

@@ -31,7 +31,7 @@ import { pendingStore, readJson, removeJson, sessionStore, writeJson } from '@/l
 import { widgetSink } from '@/widgets/sink';
 import { emptyWidgetProps, type WidgetTexts, widgetTimeline } from '@/widgets/widget-data';
 
-export type Status = 'loading' | 'signedOut' | 'age' | 'onboarding' | 'ready' | 'unreachable';
+export type Status = 'loading' | 'signedOut' | 'onboarding' | 'ready' | 'unreachable';
 export type LanguageChoice = 'system' | Locale;
 export type Celebration = { kind: 'level'; level: number } | { kind: 'badge'; key: string };
 type Cache = { profile: ProfileResponse; game: GameResponse | null; chapters: Chapter[] };
@@ -186,12 +186,14 @@ function useAppState() {
     const date = localDateOf(new Date(), zone());
     setToday(date);
     try {
-      const p = await api.profile();
-      setUser(p.user);
+      let p = await api.profile();
+      // Apple and Google accounts did not pass our form. The start screen says who Talewalk is for,
+      // and everyone signing in passed it, so the server is told here instead of asking again.
       if (!p.user.ageConfirmed) {
-        setStatus('age');
-        return;
+        await api.confirmAge();
+        p = await api.profile();
       }
+      setUser(p.user);
       // Half-done onboarding is taken up again, also after the app was closed.
       if (!p.profile || readJson<boolean>('onboarding')) {
         setProfile(p.profile);
