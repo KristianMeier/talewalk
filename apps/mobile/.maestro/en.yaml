@@ -14,7 +14,6 @@ appId: app.talewalk
 - takeScreenshot: out/en-01-welcome
 - tapOn:
     id: log-in
-- tapOn: 'I am 16 or older'
 - extendedWaitUntil:
     visible:
       id: field-password

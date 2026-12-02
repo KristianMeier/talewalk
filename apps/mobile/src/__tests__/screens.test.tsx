@@ -209,10 +209,8 @@ test('every error has a text, never the raw one', () => {
 });
 
 describe('Welcome', () => {
-  const start = async (answer: string) => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation((_title, _text, buttons) => {
-      buttons?.find((b) => b.text === answer)?.onPress?.();
-    });
+  const start = async () => {
+    const alert = jest.spyOn(Alert, 'alert');
     const startGuest = jest.fn(async () => 'done' as const);
     await show(<Welcome />, { startGuest, api: { providers: jest.fn() } as never }).done;
     return { alert, startGuest };
@@ -221,32 +219,22 @@ describe('Welcome', () => {
   test.each([
     ['email', '/email'],
     ['log-in', '/email?mode=in'],
-  ])('%s opens the form after the age is confirmed', async (id, path) => {
-    await start(t.welcome.age);
+  ])('%s opens the form at once', async (id, path) => {
+    const { alert } = await start();
     await fireEvent.press(screen.getByTestId(id));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith(path));
+    expect(alert).not.toHaveBeenCalled();
   });
 
   test('a guest can start without an account', async () => {
-    const { startGuest } = await start(t.welcome.age);
+    const { startGuest, alert } = await start();
     await fireEvent.press(screen.getByTestId('guest'));
     await waitFor(() => expect(startGuest).toHaveBeenCalledTimes(1));
+    expect(alert).not.toHaveBeenCalled();
   });
 
-  test('the age is asked once, whichever way in', async () => {
-    const { alert } = await start(t.welcome.age);
-    await fireEvent.press(screen.getByTestId('email'));
-    await waitFor(() => expect(router.push).toHaveBeenCalledTimes(1));
-    await fireEvent.press(screen.getByTestId('log-in'));
-    await waitFor(() => expect(router.push).toHaveBeenCalledTimes(2));
-    expect(alert).toHaveBeenCalledTimes(1);
-  });
-
-  test.each(['email', 'log-in', 'guest'])('under 16 gets no further with %s', async (id) => {
-    const { startGuest } = await start(t.welcome.ageNo);
-    await fireEvent.press(screen.getByTestId(id));
-    expect(await screen.findByText(t.welcome.ageText)).toBeTruthy();
-    expect(router.push).not.toHaveBeenCalled();
-    expect(startGuest).not.toHaveBeenCalled();
+  test('says who Talewalk is for', async () => {
+    await start();
+    expect(screen.getByTestId('age-note')).toHaveTextContent(t.welcome.ageNote);
   });
 });

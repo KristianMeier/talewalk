@@ -90,9 +90,6 @@ function Navigator() {
         <Stack.Screen name="welcome" />
         <Stack.Screen name="email" options={sheet(t.welcome.email)} />
       </Stack.Protected>
-      <Stack.Protected guard={status === 'age'}>
-        <Stack.Screen name="age" />
-      </Stack.Protected>
       <Stack.Protected guard={status === 'onboarding'}>
         <Stack.Screen name="onboarding" />
       </Stack.Protected>

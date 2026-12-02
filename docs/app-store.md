@@ -52,7 +52,7 @@ Keywords da: vaner,vane,rutine,eventyr,historie,mål,streak,dagligt,planlægger,
 
 > Talewalk is a habit app whose centre is a story: the user's own week becomes a chapter every Monday, and a companion walks one stage on an illustrated map per active day.
 >
-> How to try it in a minute: tap "Start without an account" and "I am 16 or older". The prologue (the first chapter) is the first screen. Choose a companion and a habit, then check it off on Today and open Journey.
+> How to try it in a minute: tap "Start without an account". The prologue (the first chapter) is the first screen. Choose a companion and a habit, then check it off on Today and open Journey.
 >
 > Account with several weeks of data: Continue with email → Sign in → username demo, password demo. Every sign-in gives a fresh private copy, so nothing a reviewer does (also deleting the account) affects the next one.
 >

@@ -13,7 +13,6 @@ appId: app.talewalk
       id: guest
 - tapOn:
     id: guest
-- tapOn: 'I am 16 or older'
 - extendedWaitUntil:
     visible: 'Prologue'
     timeout: 30000
