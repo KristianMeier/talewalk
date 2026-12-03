@@ -14,15 +14,9 @@ appId: app.talewalk
 - tapOn:
     id: guest
 - extendedWaitUntil:
-    visible: 'Prologue'
+    visible:
+      id: character-owl
     timeout: 30000
-- takeScreenshot: out/02-prologue
-- scrollUntilVisible:
-    element:
-      id: next
-- tapOn:
-    id: next
-- waitForAnimationToEnd
 - tapOn:
     id: character-owl
 - takeScreenshot: out/03-companion

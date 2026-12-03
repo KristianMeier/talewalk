@@ -8,7 +8,7 @@ Gennemgået 30. nov. 2026. "Maskine" = automatiske tests, simulator, konfigurati
 | 2 | Uden login | Gæsteflow grønt i simulator, sletning også | A |
 | 3 | Ingen sundhed | Skabeloner og demo-vaner har tests. Ingen HealthKit. 20 af 20 følsomme mål afvist i evals | – |
 | 4 | Føles som iPhone | Ingen WebView. Faner, ark og titler set i simulator | D, E, F |
-| 5 | Tydeligt anderledes | Prologen er første skærm efter start (simulator) | – |
+| 5 | Tydeligt anderledes | Prologen er første kapitel i bogen på Rejse (prolog-skærmen ved start er fjernet efter Kristians ønske) | – |
 | 6 | To samtykker først | Serveren afviser uden samtykke (tests). Begge skærme set i simulator | C |
 | 7 | AI under kontrol | Filter har tests. Rapportér og skjul virker (simulator og tests) | – |
 | 8 | Slet konto | Slet alt virker i simulator. Alle tabeller tjekkes af en test. Apple-token kun med attrap | G |

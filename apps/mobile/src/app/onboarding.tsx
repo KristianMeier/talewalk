@@ -5,7 +5,7 @@ import { Pressable, ScrollView, type ScrollViewInstance, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CharacterPicker, ColorPicker } from '@/components/companion-picker';
 import { Figure } from '@/components/figure';
-import { Button, Card, Field, Group, Icon, Notice, Row, T } from '@/components/ui';
+import { Button, Field, Group, Icon, Notice, Row, T } from '@/components/ui';
 import { uuid } from '@/lib/export-file';
 import { haptic } from '@/lib/haptics';
 import { askPermission } from '@/lib/reminders';
@@ -16,12 +16,12 @@ import { C, S } from '@/theme';
 
 const MAX = 3;
 
-/** The prologue comes first: the story is what the app is about. */
+/** Companion, habits, reminders. The prologue is in the chapter book on Journey, not here. */
 export default function Onboarding() {
   const { t, api, saveProfile, profile, refresh } = useApp();
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(1);
   const [type, setType] = useState<Character>('fox');
   const [color, setColor] = useState<Color>('amber');
   const [name, setName] = useState('');
@@ -117,22 +117,6 @@ export default function Onboarding() {
       }}
     >
       {error ? <Notice text={error} /> : null}
-      {step === 0 ? (
-        <>
-          <T v="small" muted>
-            {t.welcome.tagline}
-          </T>
-          <T v="title" accessibilityRole="header">
-            {t.onboarding.prologueTitle}
-          </T>
-          <Card style={{ backgroundColor: C.warm }}>
-            <T style={{ fontSize: 19, lineHeight: 28, fontFamily: 'Georgia' }}>
-              {t.onboarding.prologue}
-            </T>
-          </Card>
-          <Button label={t.common.next} onPress={() => go(1)} testID="next" />
-        </>
-      ) : null}
       {step === 1 ? (
         <>
           <T v="title" accessibilityRole="header">
@@ -275,7 +259,7 @@ export default function Onboarding() {
           />
         </>
       ) : null}
-      {step > 0 ? (
+      {step > 1 ? (
         <Button label={t.common.back} kind="plain" disabled={busy} onPress={() => go(step - 1)} />
       ) : null}
     </ScrollView>

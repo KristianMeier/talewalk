@@ -61,7 +61,7 @@ kristiankassoemeier@gmail.com
 ```
 Talewalk is a habit app whose centre is a story: the user's own week becomes a chapter every Monday, and a companion walks one stage on an illustrated map per active day.
 
-No account is needed: tap "Start without an account". The prologue is the first screen.
+No account is needed: tap "Start without an account".
 
 To see several weeks of data: tap "Sign in" at the bottom and use demo / demo. Every sign-in gets its own private copy of the sample data, so it can also be deleted.
 
