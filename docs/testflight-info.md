@@ -15,7 +15,7 @@ kristiankassoemeier@gmail.com
 ```
 Talewalk turns small habits into a journey. Pick one to five habits. Every day you do one, your companion walks a stage along the Coast Path, and every Monday your own week becomes a chapter in your book.
 
-Please try: starting without an account, checking off habits (also in flight mode), the map, the chapters, telling about your day by voice, reminders and the widget. Tell us what is confusing or does not work.
+Please try: starting without an account, checking off habits (also in flight mode), the map, the chapters, telling about your day by voice (it checks off your habits, and other good things you did give a little extra XP), reminders and the widget. Tell us what is confusing or does not work.
 
 To look around with sample data: tap "Sign in" at the bottom and use demo / demo.
 
@@ -69,7 +69,7 @@ AI is optional and off by default. Text AI (Anthropic) and voice (ElevenLabs and
 
 The microphone is only used after tapping "Tell about your day" and "Start recording". Notifications are local only.
 
-Users cannot see each other. There are no purchases, ads, tracking or health features. Delete everything: Profile > gear > Delete everything.
+Users cannot see each other. There are no purchases, ads, tracking or health features. Delete everything: Profile > gear > "Delete everything" (guests and demo) or "Delete account".
 ```
 
 **Sign-in Required:** slå til. Så kommer to felter:
@@ -92,7 +92,8 @@ Tryk derefter på fluebenet øverst til højre.
 
 Det er fint at gemme oplysningerne nu. Men inviter ikke eksterne testere (det udløser Apples Beta App Review), før disse er i orden:
 
-- [ ] Build 3 eller nyere er valgt, og stemmen virker på din telefon. I build 2 virker den ikke.
+- [ ] Build 9 eller nyere er valgt, og "Fortæl om din dag" virker på din telefon (vaner krydses af, ekstra ting giver +5 XP efter "Bekræft").
+- [ ] Claude-nøglen på Vercel virker. Ellers giver stemmen en fejl.
 - [ ] Resend virker. Ellers sender "Forgot password?" ingen mail, og det er en blindgyde.
 - [x] Demo-vanerne er neutrale (læs ti sider, vand planterne, skriv tre linjer).
 - [ ] De ti punkter i SPEC afsnit 0 er prøvet på telefonen.
