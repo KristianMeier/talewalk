@@ -105,7 +105,10 @@ export const en = {
     comebackText: 'The mist lifts when you do. Today’s first habit gives double XP.',
     newHabit: 'New habit',
     full: 'You have five habits. That is plenty to walk with.',
-    voice: 'Check off by voice',
+    voice: 'Tell about your day',
+    voiceText: 'We check off your habits, and other good things you did give extra XP.',
+    extras: 'Extra today',
+    extraUndoText: 'Take this extra back? Its XP goes too.',
     undo: 'Undo',
     edit: 'Edit',
     yesterday: 'Yesterday',
@@ -327,25 +330,30 @@ export const en = {
     aiYes: 'Allow AI',
     aiNo: 'Use without AI',
     without: 'Everything in Talewalk works without AI. Chapters then come from ready-made stories.',
-    voiceTitle: 'Check off with your voice?',
+    voiceTitle: 'Tell about your day by voice?',
     voiceText:
-      'When you tap the microphone, you can say what you have done. The recording is sent to ElevenLabs, which turns it into text. The text and the names of today’s and yesterday’s habits are sent to Claude by Anthropic, which finds the ones you mentioned.',
+      'When you tap the microphone, you can tell what you have done. The recording is sent to ElevenLabs, which turns it into text. The text and the names of today’s and yesterday’s habits are sent to Claude by Anthropic, which finds the habits you mentioned and other good things you did.',
     voiceSent: [
       'The recording (at most 30 seconds) – to ElevenLabs',
       'The text of what you said – to Anthropic',
       'The names of today’s and yesterday’s habits, except the ones you do not share with AI – to Anthropic',
     ],
     voiceNote:
-      'Everything you say out loud is sent, also if you mention a habit you do not share with AI. Talewalk itself never saves the recording or the text. ElevenLabs and Anthropic handle them under their own terms.',
+      'Everything you say out loud is sent, also if you mention a habit you do not share with AI. Talewalk itself never saves the recording or the text. Only an extra thing you confirm is saved, as a short line such as “Tidied the garage”. ElevenLabs and Anthropic handle the rest under their own terms.',
     voiceYes: 'Allow voice',
     voiceNo: 'Not now',
     change: 'You can change your mind at any time in Settings.',
   },
   voice: {
-    title: 'Check off by voice',
-    hint: 'Say what you have done. Your habits are right below.',
+    title: 'Tell about your day',
+    hint: 'Tell what you have done today. Your habits are right below.',
     review: 'Ticked habits are checked off when you confirm. Tap one to change it.',
-    confirmCount: (n: number) => (n === 1 ? 'Check off 1 habit' : `Check off ${n} habits`),
+    confirmCount: (n: number) => `Confirm (${n})`,
+    noHabits: 'None of your habits this time, but something extra.',
+    extrasTitle: 'Extra',
+    extrasText: 'Things you did besides your habits. Tap one to leave it out. At most 3 a day.',
+    extraXp: '+5 XP',
+    extraFailed: 'The extras could not be saved right now. Your habits are checked off.',
     suggested: 'Will be checked off',
     start: 'Start recording',
     stop: 'Stop recording',
@@ -418,7 +426,7 @@ export const en = {
   },
   privacy: {
     title: 'Privacy policy',
-    updated: 'Updated 30 November 2026',
+    updated: 'Updated 16 December 2026',
     sections: [
       [
         'Who is responsible',
@@ -426,7 +434,7 @@ export const en = {
       ],
       [
         'What is saved',
-        'Your habits, check-ins, companion, game state, chapters and settings. If you create an account: your email and name (from you, Apple or Google; Apple may give a private relay address) and, for email accounts, a scrambled password. If you sign in with Apple, an encrypted token that is only used to cancel the sign-in when you delete your account. Guests have no email or name. For AI requests only numbers are saved, such as time and length, never the content. For guests, a scrambled form of the IP address counts AI requests and is removed after two days.',
+        'Your habits, check-ins, extra things you confirmed, companion, game state, chapters and settings. If you create an account: your email and name (from you, Apple or Google; Apple may give a private relay address) and, for email accounts, a scrambled password. If you sign in with Apple, an encrypted token that is only used to cancel the sign-in when you delete your account. Guests have no email or name. For AI requests only numbers are saved, such as time and length, never the content. For guests, a scrambled form of the IP address counts AI requests and is removed after two days.',
       ],
       [
         'Why',
@@ -438,7 +446,7 @@ export const en = {
       ],
       [
         'Voice – ElevenLabs and Anthropic',
-        'Only if you allow it, separately. The recording is sent to ElevenLabs to become text, and the text and the names of today’s and yesterday’s habits are sent to Anthropic. Talewalk never saves the recording or the text. ElevenLabs handles the recording under its own terms.',
+        'Only if you allow it, separately. The recording is sent to ElevenLabs to become text, and the text and the names of today’s and yesterday’s habits are sent to Anthropic. Talewalk never saves the recording or the text. Only an extra thing you confirm is saved, as a short line (at most 40 characters) with its date. ElevenLabs handles the recording under its own terms.',
       ],
       [
         'Who helps us',

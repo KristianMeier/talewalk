@@ -13,6 +13,11 @@
 
 Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den er ikke med i git).
 
+## 0. Før "Fortæl om din dag" (PR 6) kan komme på serveren
+
+- **Databasen skal have den nye tabel først.** Ellers fejler "I dag" for alle, så snart serveren får den nye kode. Merge derfor ikke PR 6, før Claude har kørt migrationen. Claude må ikke selv hente databasens adresse fra Vercel. Du kan enten give lov, når Claude spørger, eller kopiere `DATABASE_URL_UNPOOLED` fra Vercel (talewalk-api → Settings → Environment Variables → Production) ind i `.env` og skrive "databasen er klar".
+- **Claude-nøglen i `.env` bliver afvist** (fejl 401, 16. dec.). Lav en ny på platform.claude.com → API Keys, og sæt den i `.env` som `ANTHROPIC_API_KEY`. Tjek samtidig, at nøglen på Vercel (Production) virker. Ellers skriver AI'en ingen kapitler, og stemmen virker ikke i appen. Uden nøglen kan de nye AI-tests (evals) ikke køres.
+
 ## 1. NU: prøv build 8 på telefonen (ca. 20 min.)
 
 Når build 8 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:

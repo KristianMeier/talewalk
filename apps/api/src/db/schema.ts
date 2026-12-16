@@ -162,6 +162,23 @@ export const checkins = pgTable(
   ],
 );
 
+/**
+ * Things the user did besides their habits, confirmed by the user after a voice check-in.
+ * The label is the user's confirmed words (at most 40 characters); the rules engine gives the XP.
+ */
+export const extras = pgTable(
+  'extras',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: userId(),
+    localDate: date('local_date').notNull(),
+    label: text('label').notNull(),
+    checkedAt: timestamp('checked_at', tz).notNull(),
+    createdAt: created(),
+  },
+  (t) => [index('extras_user_idx').on(t.userId, t.localDate)],
+);
+
 export const dayPlans = pgTable(
   'day_plans',
   {

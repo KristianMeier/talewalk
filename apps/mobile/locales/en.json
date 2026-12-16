@@ -1,5 +1,5 @@
 {
   "ios": {
-    "NSMicrophoneUsageDescription": "Talewalk uses the microphone when you tap to say which habits you have done. The recording is sent to ElevenLabs to become text and is not saved by Talewalk."
+    "NSMicrophoneUsageDescription": "Talewalk uses the microphone when you tap to tell about your day. The recording is sent to ElevenLabs to become text and is not saved by Talewalk."
   }
 }

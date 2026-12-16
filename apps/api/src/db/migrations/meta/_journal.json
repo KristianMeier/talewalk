@@ -22,6 +22,13 @@
       "when": 1796058371400,
       "tag": "0002_guest_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797458988648,
+      "tag": "0003_extras",
+      "breakpoints": true
     }
   ]
 }

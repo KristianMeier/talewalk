@@ -150,11 +150,34 @@ describe('voice check-in', () => {
           { habit: 'h9', day: 'today' },
           { habit: 'h1', day: 'yesterday' },
         ],
+        extras: [],
       },
       model: 'm',
       usage: { inputTokens: 1, outputTokens: 1 },
     });
     expect((await send(agent).expect(200)).body.suggestions).toEqual([]);
+  });
+  it('suggests extras with their day, and saves none of them', async () => {
+    const { agent } = await user();
+    await add(agent);
+    ai.voice.mockResolvedValueOnce({
+      output: {
+        done: [],
+        extras: [
+          { what: 'Tidied the garage', day: 'today' },
+          { what: 'Helped a neighbour', day: 'yesterday' },
+        ],
+      },
+      model: 'm',
+      usage: { inputTokens: 1, outputTokens: 1 },
+    });
+    expect((await send(agent).expect(200)).body.extras).toEqual([
+      { label: 'Tidied the garage', localDate: day() },
+      { label: 'Helped a neighbour', localDate: addDays(day(), -1) },
+    ]);
+    const game = (await agent.get('/api/game')).body;
+    expect(game.state.xp).toBe(0);
+    expect(game.days.flatMap((d: { extras: unknown[] }) => d.extras)).toEqual([]);
   });
   it('refuses wrong files and long recordings before paying', async () => {
     const { agent } = await user();
@@ -379,7 +402,35 @@ describe('Claude client', () => {
         },
         v,
       ),
-    ).toEqual({ done: [{ habit: 'h1', day: 'today' }] });
+    ).toEqual({ done: [{ habit: 'h1', day: 'today' }], extras: [] });
+  });
+  it('keeps only short, harmless extras, at most three, never a habit twice', () => {
+    const v = { transcript: '', habits: [{ ref: 'h1', name: 'Read', days: ['today' as const] }] };
+    const out = readVoice(
+      {
+        done: [],
+        extras: [
+          { what: 'tidied the garage.', day: 'today' },
+          { what: 'Tidied the garage', day: 'today' },
+          { what: 'Went to the gym and did training', day: 'today' },
+          { what: 'Lost 2 kg', day: 'today' },
+          { what: 'read', day: 'today' },
+          { what: 'x'.repeat(41), day: 'today' },
+          { what: 'See www.example.com', day: 'today' },
+          { what: 'Helped a neighbour', day: 'yesterday' },
+          { what: 'Baked bread for the family', day: 'today' },
+          { what: 'Painted the fence', day: 'today' },
+        ],
+      },
+      v,
+    );
+    expect(out?.extras).toEqual([
+      { what: 'Tidied the garage', day: 'today' },
+      { what: 'Helped a neighbour', day: 'yesterday' },
+      { what: 'Baked bread for the family', day: 'today' },
+    ]);
+    // An answer from before extras existed is still valid.
+    expect(readVoice({ done: [] }, v)).toEqual({ done: [], extras: [] });
   });
 });
 
