@@ -1,60 +1,49 @@
 # KRISTIAN-TODO
 
-## Status (30. nov. 2026, aften)
+## Status (16. dec. 2026)
 
-- **Live:** server `https://talewalk-api.vercel.app`, webside `https://www.talewalkhabits.app`. Login til prøve: **demo / demo** (Fortsæt med email → Log ind).
-- **Testet automatisk:** 87 tests af regler og tekster, 65 af serveren, 32 af appen. Hele forløbet kørt i iPhone-simulator på dansk og engelsk, lyst og mørkt (onboarding, afkrydsning, kort, kapitel, rapportér, samtykke, slet alt, log ud). Lighthouse 95–100.
-- **AI-evals** (0,17 af 5 USD brugt): alle bestået undtagen friske stemme-cases (1 af 14 forkert: "Please mark reading as done").
-- **Kun startet, ikke gennemprøvet:** iPad (startskærm vises), største tekststørrelse (kun velkomst set; overskriften er rettet bagefter, men ikke set igen).
-- **Ikke testet overhovedet:** rigtig telefon, mikrofon og dansk tale, widget på skærmen, notifikationer, haptik, VoiceOver, 60 fps, iOS 16.4 (laveste version i buildet), Apple-/Google-login, mail med kode, gæst → konto i simulator (kun i server-tests).
-- **GitHubs gratis minutter ser ud til at være brugt op** (ca. 196 macOS-minutter i dag, de tæller ti gange). De nulstilles normalt den 1. i måneden. De sidste ændringer (tekststørrelse, skærmbilleder på siden) er kun testet lokalt. Aktivér ikke betaling.
-- **Ikke i TestFlight og ikke i App Store.** TestFlight kræver punkt 3.
+- **Live:** server `https://talewalk-api.vercel.app`, webside `https://www.talewalkhabits.app`. Login til prøve: **demo / demo** (Log ind nederst).
+- **TestFlight (intern):** builds 2–7 er lavet. **Build 8** er startet 16. dec. og har Googles eget logo på Google-knappen og mere luft over "Kom i gang uden konto" (PR 3). Følg den her: https://expo.dev/accounts/kristianmeier/projects/talewalk/workflows/01a280d8-d5ff-747b-8d7c-b8983a2423dd
+- **Nøgler:** Apple, Google og Resend ligger i `.env` og på Vercel. Serveren melder Apple og Google slået til.
+- **Testet automatisk:** regler, tekster, server og app (CI grøn på hver PR). AI-evals: 0,33 af 5 USD brugt; én kendt fejl ("Please mark reading as done" krydses forkert af).
+- **Prøvet på din telefon:** start, demo-login, optagelse og upload (build 3). Stemmen fandt ingen vaner i build 3; det er rettet i build 4, men ikke set på telefonen.
+- **Ikke prøvet nogen steder:** Apple- og Google-login i appen, mail med kode ("Glemt kodeord?"), widget på skærmen, påmindelser, VoiceOver, dansk tale. Kun Google-knappens udseende fra PR 3 er nyt i build 8, og det er ikke set i simulator.
+- **Simulator-testen** (GitHub macOS) er ikke kørt siden 30. nov., da gratisminutterne slap op. Aktivér ikke betaling.
+- **Ikke i App Store.** Ingen eksterne testere endnu.
 
 Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den er ikke med i git).
-Når du har udfyldt noget i `.env`, så skriv "nøglerne er klar", så lægger Claude dem på Vercel og bygger videre.
 
-## 1–2. Afklaret
+## 1. NU: prøv build 8 på telefonen (ca. 20 min.)
 
-Domænet er `talewalkhabits.app`, og kontakten er din Gmail (bekræftet af dig i chatten 30. nov.). Intet at gøre.
+Når build 8 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:
 
-## 3. FØRST: TestFlight (kun demo-login, kræver ingen nøgler)
+- **H. Apple-login:** log ud → Fortsæt med Apple.
+- **I. Google-login:** log ud → Fortsæt med Google. Se, at knappen har Googles farvede "G".
+- **J. Glemt kodeord:** opret en email-konto med din Gmail, log ud, tryk "Glemt kodeord?". Koden skal komme på mail (tjek spam), og det nye kodeord skal virke.
 
-Kør i en terminal (EAS opretter selv app-id, profiler og appen i App Store Connect):
+Skriv bogstavet og hvad du så, når noget ikke virker. Et skærmbillede er nok.
 
-```powershell
-cd C:/Users/kmia/Documents/Kristian/Talewalk/apps/mobile; npx.cmd eas-cli@latest build --platform ios --profile testflight --auto-submit-with-profile testflight
-```
+## 2. Derefter: venner (ekstern TestFlight)
 
-Log ind med Apple-ID og koden fra telefonen, og svar ja (Enter) til resten, også for widgetten. Apple-login og Google-login er slået fra i dette build; mail med kode virker ikke endnu.
+Når 1 er i orden: følg `docs/testflight-info.md` (tekster til Beta App Review). Det udløser Apples Beta App Review.
 
-## 4. Senere: nøgler til login og mail (ikke nødvendige for TestFlight)
+## 3. Før indsendelse (T11)
 
-- **Apple:** developer.apple.com/account → Keys → **+** → navn `Talewalk Sign in` → Sign in with Apple → Configure → `app.talewalk` → Save → Continue → Register → Download (kun én gang). I `.env`: `APPLE_TEAM_ID` (øverst til højre på siden), `APPLE_KEY_ID`, og filens indhold i `APPLE_PRIVATE_KEY`.
-- **Google:** console.cloud.google.com → nyt projekt `Talewalk` → OAuth consent screen (External) → Credentials → Create credentials → OAuth client ID, to gange: **Web application** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) og **iOS** med bundle id `app.talewalk` (`GOOGLE_IOS_CLIENT_ID`).
-- **Resend:** resend.com → gratis konto → API Keys → Create (`RESEND_API_KEY`) → Domains → Add `talewalkhabits.app` → læg de viste poster ind i Vercels DNS (som i punkt 2) → Verify.
-
-Uden dem er knapperne til Apple og Google skjult, og "Glemt kodeord" sender ingen mail. **Uden Resend må appen ikke indsendes** (glemt kodeord virker ikke).
-
-## 6. Når appen er på din telefon (T10)
-
-Prøv: kom i gang uden konto · prolog · vælg følgesvend og vaner · kryds af i flytilstand, og slå nettet til igen · optag med mikrofonen på dansk · widget på hjemme- og låseskærm · påmindelse · tænd VoiceOver · største tekststørrelse · "Reducer bevægelse" · slet alt. Skriv, hvad der ikke virker.
-
-## 7. Før indsendelse (T11)
-
-- Review-login er **demo / demo** (Fortsæt med email → Log ind). Hvert login giver en frisk rejse med tre ugers data, så du skal ikke oprette en konto. Skriv `demo` i begge felter under App Review Information.
+- Review-login er **demo / demo**. Hvert login giver en frisk rejse med tre ugers data. Skriv `demo` i begge felter under App Review Information.
 - Varemærke: søg "Talewalk" på euipo.europa.eu/eSearch og dkpto.dk (klasse 9 og 42).
 - App Privacy, aldersskema, tekster og review-note: kopiér fra `docs/app-store.md`.
 - Du trykker selv på **Submit for Review**.
 
-## 8. Lofter på udgifter
+## 4. Lofter på udgifter
 
 - platform.claude.com → Settings → Limits: sæt et månedligt loft.
 - elevenlabs.io → tjek "Data use", og at der ikke købes ekstra forbrug automatisk.
-- github.com/settings/billing → Budgets: Actions skal stå på 0 USD. macOS-tests bruger meget af gratiskvoten, og Claude kan ikke læse, hvor meget der er tilbage.
+- github.com/settings/billing → Budgets: Actions skal stå på 0 USD.
 
 ## Godt at vide
 
 - Den gamle Claude- og ElevenLabs-nøgle fra Mundfuld bruges her. **Slet dem ikke, når Mundfuld lukkes.**
 - Et push til GitHub deployer serveren automatisk. Websiden deployes med `npm run deploy -w @talewalk/web`.
+- Nye TestFlight-builds startes med `npx.cmd eas-cli@latest workflow:run .eas/workflows/testflight.yml` i `apps/mobile`. Expos gratisplan giver 15 iOS-builds om måneden.
 - Databaserne `talewalk-db` (produktion) og `talewalk-dev-db` (udvikling) ligger på Neons gratisplan. "Neon Auth" kom med som standard i `talewalk-db` og bruges ikke.
 - Lydtesten er lavet med syntetisk engelsk tale. Dansk tale er ikke testet.
