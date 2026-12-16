@@ -30,7 +30,7 @@ There is no arrow from the AI to the game state. Whatever the model writes, it c
 
 ## AI, measured
 
-Haiku 5.5 designs habits and understands voice check-ins; Sonnet 5.5 writes chapters. Run on 30 Nov and 1 Dec 2026 with `npm run evals`; total cost of every run so far is in [`evals/results/cost.json`](evals/results/cost.json).
+Haiku 5.5 understands voice check-ins; Sonnet 5.5 writes chapters. The habit designer below was measured, then taken out of the app on 16 Dec 2026 ([why](docs/decisions/name-only-habit.md)); its endpoint and evals remain. Run on 30 Nov and 1 Dec 2026 with `npm run evals`; total cost of every run so far is in [`evals/results/cost.json`](evals/results/cost.json).
 
 | Eval | Cases | Result |
 |---|---|---|

@@ -69,7 +69,7 @@ export function HabitRow(p: {
         testID={`habit-${p.habit.name}`}
         accessibilityRole="checkbox"
         accessibilityLabel={p.habit.name}
-        accessibilityHint={p.review?.on ? t.voice.suggested : p.habit.cue || undefined}
+        accessibilityHint={p.review?.on ? t.voice.suggested : undefined}
         accessibilityState={{ checked: p.review ? p.review.on : p.done }}
         accessibilityActions={[
           { name: 'edit', label: t.today.edit },
@@ -87,11 +87,11 @@ export function HabitRow(p: {
         </View>
         <View style={{ flex: 1 }}>
           <T v="strong">{p.habit.name}</T>
-          <T v="small" muted numberOfLines={2}>
-            {p.habit.schedule.type === 'perWeek'
-              ? t.today.flexible(p.habit.schedule.times)
-              : p.habit.cue || p.habit.size}
-          </T>
+          {p.habit.schedule.type === 'perWeek' ? (
+            <T v="small" muted numberOfLines={2}>
+              {t.today.flexible(p.habit.schedule.times)}
+            </T>
+          ) : null}
         </View>
         <Animated.View style={pop}>
           <Icon

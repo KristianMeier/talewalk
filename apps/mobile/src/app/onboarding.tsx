@@ -1,6 +1,5 @@
 import { type Character, type Color, COLORS, type HabitInput } from '@talewalk/shared';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CharacterPicker, ColorPicker } from '@/components/companion-picker';
@@ -10,7 +9,7 @@ import { uuid } from '@/lib/export-file';
 import { haptic } from '@/lib/haptics';
 import { askPermission } from '@/lib/reminders';
 import { removeJson, writeJson } from '@/lib/storage';
-import { draft, emptyHabit } from '@/state/draft';
+import { emptyHabit } from '@/state/draft';
 import { errorText, useApp } from '@/state/app';
 import { C, S } from '@/theme';
 
@@ -18,7 +17,7 @@ const MAX = 3;
 
 /** The prologue comes first: the story is what the app is about. */
 export default function Onboarding() {
-  const { t, api, saveProfile, profile, refresh } = useApp();
+  const { t, api, saveProfile, refresh } = useApp();
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
   const [step, setStep] = useState(0);
@@ -29,16 +28,6 @@ export default function Onboarding() {
   const [own, setOwn] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-
-  useFocusEffect(
-    useCallback(() => {
-      const idea = draft.take();
-      if (idea)
-        setChosen((c) =>
-          c.length < MAX ? [...c, { ...emptyHabit(), ...idea, icon: 'sparkles' }] : c,
-        );
-    }, []),
-  );
 
   const go = (n: number) => {
     setStep(n);
@@ -185,15 +174,6 @@ export default function Onboarding() {
             disabled={!chosen.length}
             onPress={() => go(3)}
             testID="next"
-          />
-          <Button
-            label={t.onboarding.ideas}
-            kind="tinted"
-            icon="sparkles"
-            disabled={chosen.length >= MAX}
-            onPress={() =>
-              router.push(profile?.aiConsent ? '/ideas' : '/consent?kind=ai&then=ideas')
-            }
           />
           <Group>
             <Field

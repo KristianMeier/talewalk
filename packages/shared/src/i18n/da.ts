@@ -77,7 +77,6 @@ export const da: Texts = {
     color: 'Farve',
     habitsTitle: 'Vælg 1–3 små vaner',
     habitsText: 'Så små, at de også kan lade sig gøre på en dårlig dag. Du kan altid ændre dem.',
-    ideas: 'Få idéer fra AI',
     own: 'Skriv din egen',
     chosen: (n) => (n === 1 ? '1 valgt' : `${n} valgt`),
     remindersTitle: 'Skal vi minde dig om det?',
@@ -187,10 +186,6 @@ export const da: Texts = {
     editTitle: 'Rediger vane',
     name: 'Navn',
     namePlaceholder: 'Læs én side',
-    cue: 'Når jeg har …, så …',
-    cuePlaceholder: 'Når jeg har lavet kaffe, så …',
-    size: 'Hvor lille?',
-    sizePlaceholder: '2 minutter',
     frequency: 'Hvor tit?',
     daily: 'Hver dag',
     weekdays: 'Ugedage',
@@ -205,7 +200,6 @@ export const da: Texts = {
     delete: 'Slet vane',
     deleteText: 'Din XP bliver. Navnet slettes, men tidligere kapitler kan stadig nævne den.',
     templates: 'Forslag',
-    ideas: 'Idéer fra AI',
     nameNeeded: 'Giv vanen et navn.',
     dayNeeded: 'Vælg mindst én dag.',
     weekdayShort: ['M', 'T', 'O', 'T', 'F', 'L', 'S'],
@@ -229,19 +223,6 @@ export const da: Texts = {
       'Hammer',
     ],
     times: (n) => `${n} gange om ugen`,
-  },
-  ideas: {
-    title: 'Idéer fra AI',
-    goal: 'Hvad vil du gerne have mere af?',
-    placeholder: 'Jeg vil læse mere',
-    get: 'Find tre små vaner',
-    working: 'Finder små vaner …',
-    health: 'Talewalk giver ikke råd om sundhed. Du kan selv skrive en vane.',
-    serious:
-      'Det lyder svært, og det fortjener et rigtigt menneske. Tal med en, du stoler på, din læge eller Livslinien på 70 201 201. Er nogen i fare, så ring 112. Talewalk kan ikke give råd om det her.',
-    unavailable: 'Idéerne hviler sig lige nu. Vælg et forslag, eller skriv selv en vane.',
-    use: 'Brug denne',
-    byAi: 'Foreslået af AI – du bestemmer',
   },
   templates: [
     {
@@ -336,9 +317,8 @@ export const da: Texts = {
   consent: {
     aiTitle: 'Må AI hjælpe med at fortælle din historie?',
     aiText:
-      'Talewalk kan bruge Claude, en AI fra Anthropic, til at foreslå vaner og skrive dit ugekapitel. Du bestemmer, før noget sendes.',
+      'Talewalk kan bruge Claude, en AI fra Anthropic, til at skrive dit ugekapitel. Du bestemmer, før noget sendes.',
     aiSent: [
-      'Det mål, du skriver, når du beder om idéer',
       'Navnene på dine vaner, og hvilke dage du gjorde dem',
       'Din følgesvends navn og art, dine etaper, din streak og dine fryse-dage',
       'Appens sprog',
@@ -459,7 +439,7 @@ export const da: Texts = {
       ],
       [
         'AI-tekst – Anthropic',
-        'Kun hvis du tillader det. Så får Anthropic (Claude) det mål, du skriver, navnene på dine vaner og de dage, du gjorde dem, din følgesvends navn og art, dine etaper, din streak og dine fryse-dage, og sproget. Aldrig din email, dit eget navn eller vaner, du har markeret “Del ikke med AI”. Vanernes navne kan afsløre noget om dig, så tænk over, hvad du kalder dem. Ifølge Anthropics erhvervsvilkår bruges indholdet ikke til at træne modeller og slettes normalt inden for 30 dage.',
+        'Kun hvis du tillader det. Så får Anthropic (Claude) navnene på dine vaner og de dage, du gjorde dem, din følgesvends navn og art, dine etaper, din streak og dine fryse-dage, og sproget. Aldrig din email, dit eget navn eller vaner, du har markeret “Del ikke med AI”. Vanernes navne kan afsløre noget om dig, så tænk over, hvad du kalder dem. Ifølge Anthropics erhvervsvilkår bruges indholdet ikke til at træne modeller og slettes normalt inden for 30 dage.',
       ],
       [
         'Stemme – ElevenLabs og Anthropic',

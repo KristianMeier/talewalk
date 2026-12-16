@@ -76,7 +76,6 @@ export const en = {
     color: 'Colour',
     habitsTitle: 'Choose 1–3 small habits',
     habitsText: 'Small enough for a bad day. You can change them at any time.',
-    ideas: 'Get ideas from AI',
     own: 'Write your own',
     chosen: (n: number) => (n === 1 ? '1 chosen' : `${n} chosen`),
     remindersTitle: 'Shall we remind you?',
@@ -187,10 +186,6 @@ export const en = {
     editTitle: 'Edit habit',
     name: 'Name',
     namePlaceholder: 'Read one page',
-    cue: 'When …, I will …',
-    cuePlaceholder: 'When I have made coffee, I will …',
-    size: 'How small?',
-    sizePlaceholder: '2 minutes',
     frequency: 'How often?',
     daily: 'Every day',
     weekdays: 'Weekdays',
@@ -205,7 +200,6 @@ export const en = {
     delete: 'Delete habit',
     deleteText: 'Your XP stays. The name is deleted, but earlier chapters may still mention it.',
     templates: 'Suggestions',
-    ideas: 'Ideas from AI',
     nameNeeded: 'Give the habit a name.',
     dayNeeded: 'Choose at least one day.',
     weekdayShort: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
@@ -229,19 +223,6 @@ export const en = {
       'Hammer',
     ],
     times: (n: number) => `${n} times a week`,
-  },
-  ideas: {
-    title: 'Ideas from AI',
-    goal: 'What would you like more of?',
-    placeholder: 'I want to read more',
-    get: 'Find three small habits',
-    working: 'Finding small habits …',
-    health: 'Talewalk does not give advice about health. You can write a habit yourself.',
-    serious:
-      'That sounds hard, and it deserves a real person. Talk to someone you trust, your doctor or a helpline. If someone is in danger, call 112 or your local emergency number. Talewalk cannot give advice about this.',
-    unavailable: 'The ideas are resting right now. Choose a suggestion, or write your own habit.',
-    use: 'Use this',
-    byAi: 'Suggested by AI – you decide',
   },
   templates: [
     {
@@ -332,9 +313,8 @@ export const en = {
   consent: {
     aiTitle: 'May AI help tell your story?',
     aiText:
-      'Talewalk can use Claude, an AI made by Anthropic, to suggest habits and write your weekly chapter. Before anything is sent, you decide.',
+      'Talewalk can use Claude, an AI made by Anthropic, to write your weekly chapter. Before anything is sent, you decide.',
     aiSent: [
-      'The goal you write when you ask for ideas',
       'Your habits’ names and which days you did them',
       'Your companion’s name and kind, your stages, streak and freeze days',
       'The app’s language',
@@ -454,7 +434,7 @@ export const en = {
       ],
       [
         'AI text – Anthropic',
-        'Only if you allow it. Anthropic (Claude) then receives the goal you write, the names of your habits and the days you did them, your companion’s name and kind, your stages, streak and freeze days, and the language. Never your email, your own name or habits marked “Do not share with AI”. Habit names may reveal something about you, so think about what you call them. Under Anthropic’s commercial terms the content is not used to train models and is normally deleted within 30 days.',
+        'Only if you allow it. Anthropic (Claude) then receives the names of your habits and the days you did them, your companion’s name and kind, your stages, streak and freeze days, and the language. Never your email, your own name or habits marked “Do not share with AI”. Habit names may reveal something about you, so think about what you call them. Under Anthropic’s commercial terms the content is not used to train models and is normally deleted within 30 days.',
       ],
       [
         'Voice – ElevenLabs and Anthropic',

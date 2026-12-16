@@ -1,15 +1,15 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SegmentedControl } from '@/components/segmented';
 import { COLORS, HABIT_ICONS, type HabitInput } from '@talewalk/shared';
-import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ColorPicker } from '@/components/companion-picker';
 import { Button, Field, Group, Icon, Notice, Row, SwitchRow, T } from '@/components/ui';
 import { uuid } from '@/lib/export-file';
 import { haptic } from '@/lib/haptics';
 import { askPermission } from '@/lib/reminders';
-import { draft, emptyHabit } from '@/state/draft';
+import { emptyHabit } from '@/state/draft';
 import { errorText, useApp } from '@/state/app';
 import { C, S } from '@/theme';
 
@@ -24,13 +24,6 @@ export default function HabitSheet() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (patch: Partial<HabitInput>) => setH((x) => ({ ...x, ...patch }));
-
-  useFocusEffect(
-    useCallback(() => {
-      const idea = draft.take();
-      if (idea) setH((x) => ({ ...x, ...idea }));
-    }, []),
-  );
 
   const save = async () => {
     setError('');
@@ -107,32 +100,10 @@ export default function HabitSheet() {
           onChangeText={(name) => set({ name })}
           maxLength={40}
           testID="habit-name"
-        />
-        <Field
-          label={t.habit.cue}
-          placeholder={t.habit.cuePlaceholder}
-          value={h.cue}
-          onChangeText={(cue) => set({ cue })}
-          maxLength={140}
-        />
-        <Field
-          label={t.habit.size}
-          placeholder={t.habit.sizePlaceholder}
-          value={h.size}
-          onChangeText={(size) => set({ size })}
-          maxLength={40}
           last
         />
       </Group>
       <Button label={t.common.save} busy={busy} onPress={() => void save()} testID="save" />
-      {existing ? null : (
-        <Button
-          label={t.habit.ideas}
-          kind="tinted"
-          icon="sparkles"
-          onPress={() => router.push(profile?.aiConsent ? '/ideas' : '/consent?kind=ai')}
-        />
-      )}
       <View style={{ gap: S.m }}>
         <T v="small" muted>
           {t.habit.frequency}
@@ -249,7 +220,7 @@ export default function HabitSheet() {
         ? null
         : t.templates.map((c) => (
             <Group key={c.category} title={c.category}>
-              {c.items.map(([name, cue, icon], i) => (
+              {c.items.map(([name, , icon], i) => (
                 <Row
                   key={name}
                   label={name}
@@ -258,7 +229,6 @@ export default function HabitSheet() {
                     haptic.selection();
                     set({
                       name,
-                      cue,
                       icon: icon as HabitInput['icon'],
                       color: COLORS[i % COLORS.length] ?? 'teal',
                     });
