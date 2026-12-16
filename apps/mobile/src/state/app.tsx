@@ -25,7 +25,7 @@ import { AppState, Appearance } from 'react-native';
 import { type Api, ApiError, type Capture, createApi, type SocialToken } from '@/lib/api';
 import { API_URL } from '@/lib/config';
 import { enqueue, flush, type Queue, sameCheckin, singleFlight, withQueue } from '@/lib/queue';
-import { removeExport, uuid } from '@/lib/export-file';
+import { removeExport } from '@/lib/export-file';
 import { syncReminders } from '@/lib/reminders';
 import { pendingStore, readJson, removeJson, sessionStore, writeJson } from '@/lib/storage';
 import { widgetSink } from '@/widgets/sink';
@@ -307,23 +307,6 @@ function useAppState() {
     [api, sender, setQueue, takeGame],
   );
 
-  /** Extras need the server (there is no offline queue for them); the engine gives the XP. */
-  const addExtras = useCallback(
-    async (items: { label: string; localDate: string }[]) => {
-      for (const x of items) {
-        takeGame(
-          await api.addExtra({ id: uuid(), ...x, checkedAt: new Date().toISOString() }),
-          true,
-        );
-      }
-    },
-    [api, takeGame],
-  );
-  const removeExtra = useCallback(
-    async (id: string) => takeGame(await api.removeExtra(id), false),
-    [api, takeGame],
-  );
-
   const saveProfile = useCallback(
     async (input: ProfileInput) => setProfile(await api.saveProfile(input)),
     [api],
@@ -474,8 +457,6 @@ function useAppState() {
     reload,
     checkIn,
     undo,
-    addExtras,
-    removeExtra,
     saveProfile,
     setLanguage,
     setTheme,

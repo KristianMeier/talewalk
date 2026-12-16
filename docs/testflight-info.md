@@ -15,7 +15,7 @@ kristiankassoemeier@gmail.com
 ```
 Talewalk turns small habits into a journey. Pick one to five habits. Every day you do one, your companion walks a stage along the Coast Path, and every Monday your own week becomes a chapter in your book.
 
-Please try: starting without an account, checking off habits (also in flight mode), the map, the chapters, telling about your day by voice (it checks off your habits, and other good things you did give a little extra XP), reminders and the widget. Tell us what is confusing or does not work.
+Please try: starting without an account, checking off habits (also in flight mode), the map, the chapters, telling about your day by voice (it checks off your habits), reminders and the widget. Tell us what is confusing or does not work.
 
 To look around with sample data: tap "Sign in" at the bottom and use demo / demo.
 
@@ -65,7 +65,7 @@ No account is needed: tap "Start without an account". The prologue is the first 
 
 To see several weeks of data: tap "Sign in" at the bottom and use demo / demo. Every sign-in gets its own private copy of the sample data, so it can also be deleted.
 
-AI is optional and off by default. Text AI (Anthropic) and voice (ElevenLabs and Anthropic) have separate consent screens, shown before anything is sent: Profile > gear > AI. Everything works without them. Points, levels and streaks come from a deterministic rules engine. By voice, AI may suggest habits and extra activities; nothing counts until the user confirms it, and the rules engine then gives a fixed 5 XP per extra (at most 3 a day). Every chapter can be reported and hidden.
+AI is optional and off by default. Text AI (Anthropic) and voice (ElevenLabs and Anthropic) have separate consent screens, shown before anything is sent: Profile > gear > AI. Everything works without them. Points, levels and streaks come from a deterministic rules engine; AI cannot change them. Every chapter can be reported and hidden.
 
 The microphone is only used after tapping "Tell about your day" and "Start recording". Notifications are local only.
 
@@ -92,7 +92,7 @@ Tryk derefter på fluebenet øverst til højre.
 
 Det er fint at gemme oplysningerne nu. Men inviter ikke eksterne testere (det udløser Apples Beta App Review), før disse er i orden:
 
-- [ ] Build 10 eller nyere er valgt (uden Google-knap), og "Fortæl om din dag" virker på din telefon (vaner krydses af, ekstra ting giver +5 XP efter "Bekræft").
+- [ ] Build 11 eller nyere er valgt (uden Google-knap og uden ekstra point), og "Fortæl om din dag" krydser dine vaner af på telefonen.
 - [x] Claude-nøglen på Vercel virker (skiftet og prøvet 17. dec.).
 - [ ] "Forgot password?" giver en mail på telefonen (punkt J i KRISTIAN-TODO). Resend-nøglen er skiftet 17. dec., men en rigtig mail er ikke set.
 - [x] Demo-vanerne er neutrale (læs ti sider, vand planterne, skriv tre linjer).

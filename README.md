@@ -22,7 +22,7 @@ flowchart LR
   guard -. invalid, refused, no consent .-> tpl[Template chapter] --> app
 ```
 
-There is no arrow from the AI to the game state. Whatever the model writes, it cannot give a point. By voice, the model may *suggest* habits and up to three "extras" (other good things you did); nothing counts until you confirm it, and the rules engine then gives a fixed 5 XP per extra, at most 3 a day.
+There is no arrow from the AI to the game state. Whatever the model writes, it cannot give a point.
 
 ## The rules engine
 
@@ -39,7 +39,6 @@ Haiku 5.5 understands voice check-ins; Sonnet 5.5 writes chapters. The habit des
 | Voice, transcripts | 36 | no wrong check-ins, recall 39/39 |
 | Voice, sentences like the first phone test's, 5 runs each | 30 | no wrong check-ins, recall 30/30 |
 | Voice, fresh cases | 14 | **1 wrong check-in** ("Please mark reading as done"), recall 9/9 |
-| Voice with extras ("Tell about your day", 16 Dec) | 16 | no wrong check-ins, recall 6/6; extras offered 6/6, none for routines, health, plans or injection 10/10 |
 | Voice, audio through Scribe | 5 | no wrong check-ins, recall 5/5 |
 | Chapters | 22 weeks | all rules, language, tone and advice checks 22/22; judge found 1 "invented" deed, which is a judge error |
 

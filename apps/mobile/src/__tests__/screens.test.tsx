@@ -195,44 +195,6 @@ test('Voice: cancel checks nothing off, and a late answer is thrown away', async
   expect(app.checkIn).not.toHaveBeenCalled();
 });
 
-test('Voice: extras are offered, can be left out, and are saved only on confirmation', async () => {
-  const addExtras = jest.fn(async () => undefined);
-  const { app, done } = show(<Today />, {
-    api: {
-      voice: jest.fn(async () => ({
-        transcript: 'I read and tidied the garage and baked bread',
-        suggestions: [{ habitId: 'a', localDate: today }],
-        extras: [
-          { label: 'Tidied the garage', localDate: today },
-          { label: 'Baked bread', localDate: today },
-        ],
-      })),
-    } as never,
-    profile: consented,
-    addExtras,
-  } as Partial<App>);
-  await done;
-  expect(screen.getByText(t.today.voice)).toBeTruthy();
-  await fireEvent.press(screen.getByTestId('voice'));
-  await waitFor(() => screen.getByText(t.voice.recording));
-  await act(async () => fireEvent.press(screen.getByTestId('stop')));
-  await waitFor(() => screen.getByText('Tidied the garage'));
-  expect(addExtras).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByTestId('extra-1'));
-  await act(async () => fireEvent.press(screen.getByTestId('voice-confirm')));
-  expect((app.checkIn as jest.Mock).mock.calls).toEqual([['a', today]]);
-  expect(addExtras).toHaveBeenCalledWith([{ label: 'Tidied the garage', localDate: today }]);
-});
-
-test('Today: extras are listed with their XP', async () => {
-  const g = game();
-  const day = g.days[1] as GameResponse['days'][number];
-  day.extras = ['A', 'B', 'C'].map((l) => ({ id: l, label: `Did ${l}`, localDate: today }));
-  await show(<Today />, { game: g }).done;
-  expect(screen.getByText(t.today.extras)).toBeTruthy();
-  expect(screen.getAllByText(t.voice.extraXp)).toHaveLength(3);
-});
-
 test('every error has a text, never the raw one', () => {
   for (const e of [
     new Error('SQL secret'),

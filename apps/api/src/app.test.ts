@@ -41,10 +41,6 @@ const add = async (agent: Agent, over = {}) =>
   (await agent.post('/api/habits').send(habit(over)).expect(201)).body.id as string;
 const check = (agent: Agent, habitId: string, localDate = day(), checkedAt = new Date()) =>
   agent.post('/api/checkins').send({ habitId, localDate, checkedAt: checkedAt.toISOString() });
-const extra = (agent: Agent, label: string, localDate = day(), id?: string) =>
-  agent
-    .post('/api/extras')
-    .send({ label, localDate, checkedAt: new Date().toISOString(), ...(id ? { id } : {}) });
 const game = async (agent: Agent) =>
   (await agent.get('/api/game').expect(200)).body as GameResponse;
 const post = (path: string, body: object) =>
@@ -88,10 +84,9 @@ describe('guest', () => {
     const id = await add(g.agent);
     await g.agent.put('/api/profile').send({ characterName: 'Mossy' }).expect(200);
     await check(g.agent, id).expect(200);
-    await extra(g.agent, 'Tidied the garage').expect(200);
     const { agent } = await signUp(app);
     await agent.post('/api/guest/upgrade').send({ guestCookie: g.cookie }).expect(200);
-    expect((await game(agent)).state.xp).toBe(30);
+    expect((await game(agent)).state.xp).toBe(25);
     expect((await agent.get('/api/profile')).body.profile.characterName).toBe('Mossy');
     await g.agent.get('/api/game').expect(401);
   });
@@ -561,50 +556,6 @@ describe('check-ins', () => {
       .set({ localDate: day(-2) })
       .where(eq(t.checkins.userId, res.body.user.id));
     await agent.delete(`/api/checkins/${c}`).expect(404);
-  });
-});
-
-describe('extra activities', () => {
-  it('give 5 XP each, at most 3 a day, also for parallel calls, and only XP', async () => {
-    const { agent } = await signUp(app);
-    await add(agent);
-    await Promise.all(['A', 'B', 'C', 'D'].map((l) => extra(agent, `Tidied ${l}`)));
-    const g = await game(agent);
-    expect(g.days[1]?.extras?.map((x) => x.label).sort()).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^Tidied/)]),
-    );
-    expect([g.state.xp, g.state.mapStage, g.state.streak, g.days[1]?.extras?.length]).toEqual([
-      15, 0, 0, 3,
-    ]);
-    expect((await extra(agent, 'Painted').expect(409)).body.error.code).toBe('EXTRA_LIMIT');
-    expect((await extra(agent, 'Painted', day(-1)).expect(200)).body.state.xp).toBe(20);
-  });
-  it('is idempotent with an id, and can be undone today and yesterday only', async () => {
-    const { agent, res } = await signUp(app);
-    const id = '7d3f2a4e-5b6c-4d7e-8f90-a1b2c3d4e5f6';
-    await extra(agent, 'Helped a neighbour', day(), id).expect(200);
-    await extra(agent, 'Helped a neighbour', day(), id).expect(200);
-    expect((await game(agent)).days[1]?.extras).toEqual([
-      { id, label: 'Helped a neighbour', localDate: day() },
-    ]);
-    const other = await signUp(app);
-    await other.agent.delete(`/api/extras/${id}`).expect(404);
-    expect((await agent.delete(`/api/extras/${id}`).expect(200)).body.state.xp).toBe(0);
-    const x = ((await extra(agent, 'Baked bread')).body as GameResponse).days[1]?.extras?.[0]?.id;
-    await db
-      .update(t.extras)
-      .set({ localDate: day(-2) })
-      .where(eq(t.extras.userId, res.body.user.id));
-    await agent.delete(`/api/extras/${x}`).expect(404);
-  });
-  it('refuses wrong days, empty or long labels, and anything about health', async () => {
-    const { agent } = await signUp(app);
-    await extra(agent, 'Old', day(-2)).expect(422);
-    await extra(agent, '  ').expect(400);
-    await extra(agent, 'x'.repeat(41)).expect(400);
-    expect((await extra(agent, 'Lost weight').expect(422)).body.error.code).toBe(
-      'EXTRA_NOT_ALLOWED',
-    );
   });
 });
 

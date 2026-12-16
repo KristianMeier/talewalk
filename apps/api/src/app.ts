@@ -1,7 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import {
   CheckinInput,
-  ExtraInput,
   DemoInput,
   GuestInput,
   NewHabit,
@@ -48,13 +47,11 @@ import {
 } from './services/account.js';
 import {
   activeHabits,
-  addExtra,
   checkIn,
   createHabit,
   deleteHabit,
   loadGame,
   toHabit,
-  removeExtra,
   undoCheckIn,
   updateHabit,
 } from './services/game.js';
@@ -297,14 +294,6 @@ export function createApp(deps: AppDeps = defaultDeps()): Express {
   });
   app.delete('/api/checkins/:id', user, async (req, res) => {
     await undoCheckIn(deps.db(), authed(res).userId, idParam(req));
-    res.json(await loadGame(deps.db(), authed(res).userId));
-  });
-  app.post('/api/extras', user, async (req, res) => {
-    await addExtra(deps.db(), authed(res).userId, parseBody(ExtraInput, req));
-    res.json(await loadGame(deps.db(), authed(res).userId));
-  });
-  app.delete('/api/extras/:id', user, async (req, res) => {
-    await removeExtra(deps.db(), authed(res).userId, idParam(req));
     res.json(await loadGame(deps.db(), authed(res).userId));
   });
 

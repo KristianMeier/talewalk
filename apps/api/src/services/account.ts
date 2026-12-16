@@ -105,7 +105,6 @@ export const EXPORT_TABLES = {
   profiles: t.profiles,
   habits: t.habits,
   checkins: t.checkins,
-  extras: t.extras,
   day_plans: t.dayPlans,
   seasons: t.seasons,
   game_state: t.gameState,

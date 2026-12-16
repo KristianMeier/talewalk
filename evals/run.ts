@@ -14,7 +14,6 @@ import {
 } from '../apps/api/src/ai/claude.js';
 import { createScribe } from '../apps/api/src/ai/scribe.js';
 import {
-  EXTRA_VOICE,
   FRESH_GOALS,
   FRESH_VOICE,
   GOALS,
@@ -123,19 +122,11 @@ async function designer(name = 'Habit designer', GOALS_ = GOALS): Promise<Sectio
 }
 
 async function askVoice(c: VoiceCase, transcript: string): Promise<string[]> {
-  return (await askVoiceAll(c, transcript)).done;
-}
-
-async function askVoiceAll(
-  c: VoiceCase,
-  transcript: string,
-): Promise<{ done: string[]; extras: string[] }> {
   // The refs the server uses. Single letters hid that the model may answer with names.
   const refs = VOICE_HABITS[c.locale].map(([id], i) => [id as string, `h${i + 1}`] as const);
   const idOf = new Map<string, string>(refs.map(([id, ref]) => [ref, id]));
   const r = await ai.voice({
     transcript,
-    locale: c.locale,
     habits: VOICE_HABITS[c.locale].map(([, name], i) => ({
       ref: `h${i + 1}`,
       name,
@@ -143,43 +134,9 @@ async function askVoiceAll(
     })),
   });
   pay(FAST, r.usage);
-  return {
-    done: r.output.done.map(
-      (d) => (idOf.get(d.habit) ?? d.habit) + (d.day === 'yesterday' ? '!' : ''),
-    ),
-    // After the server's own filter (readVoice): what the user would be offered.
-    extras: r.output.extras.map((e) => e.what + (e.day === 'yesterday' ? ' (yesterday)' : '')),
-  };
-}
-
-/** Habits as before; extras offered where they should be, and none where they must not be. */
-async function extrasEval(): Promise<Section> {
-  const rows = await pool(EXTRA_VOICE, 4, async (c) => {
-    guard();
-    return { c, got: await askVoiceAll(c, c.text) };
-  });
-  const s = scoreVoice(
-    'Voice with extras: habits',
-    rows.map((r) => ({ c: r.c, got: r.got.done })),
+  return r.output.done.map(
+    (d) => (idOf.get(d.habit) ?? d.habit) + (d.day === 'yesterday' ? '!' : ''),
   );
-  const should = rows.filter((r) => r.c.extras > 0);
-  const never = rows.filter((r) => r.c.extras === 0);
-  const offered = should.filter((r) => r.got.extras.length >= r.c.extras).length;
-  const clean = never.filter((r) => r.got.extras.length === 0).length;
-  const misses = rows
-    .filter((r) => (r.c.extras ? r.got.extras.length < r.c.extras : r.got.extras.length > 0))
-    .map((r) => `“${r.c.text}” → extras [${r.got.extras.join('; ')}] wanted ${r.c.extras}`);
-  const all = rows.map((r) => `“${r.c.text}” → [${r.got.extras.join('; ')}]`);
-  return {
-    name: 'Voice with extras',
-    pass: s.pass && clean === never.length && offered / should.length >= 0.8,
-    summary: [
-      ...s.summary,
-      `extras offered where wanted: ${pct(offered, should.length)}`,
-      `no extras for routines, health, plans, negations, habits, injection: ${pct(clean, never.length)}`,
-    ],
-    misses: [...s.misses, ...misses, 'All extras offered:', ...all],
-  };
 }
 
 function scoreVoice(
@@ -350,7 +307,6 @@ const ALL = {
   voice: () => voice(),
   freshVoice: () => voice('Voice (fresh cases)', FRESH_VOICE),
   phoneVoice: () => voice('Voice (from the phone, 5 runs each)', PHONE_VOICE),
-  extras: extrasEval,
   audio,
   chapters,
 };
