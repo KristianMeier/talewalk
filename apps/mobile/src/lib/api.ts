@@ -6,7 +6,6 @@ import {
   GameResponse,
   type HabitInput,
   Habit,
-  IdeasResponse,
   Profile,
   type ProfileInput,
   ProfileResponse,
@@ -172,10 +171,6 @@ export function createApi(deps: Deps) {
     updateHabit: async (id: string, b: Partial<HabitInput>) =>
       Habit.parse(await request('PATCH', `/habits/${id}`, b)),
     deleteHabit: (id: string) => request('DELETE', `/habits/${id}`),
-    ideas: async (goal: string) =>
-      IdeasResponse.parse(
-        await request('POST', '/ai/habit-ideas', { goal }, { timeout: AI_TIMEOUT_MS }),
-      ),
     /** `part` is read into memory first: an unreadable file must not look like a lost connection. */
     voice: async (part: FilePart) => {
       const bytes = await part.bytes();

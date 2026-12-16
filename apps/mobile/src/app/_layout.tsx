@@ -101,7 +101,6 @@ function Navigator() {
         <Stack.Screen name="companion" options={sheet(t.settings.companion)} />
       </Stack.Protected>
       <Stack.Protected guard={status === 'ready' || status === 'onboarding'}>
-        <Stack.Screen name="ideas" options={sheet(t.ideas.title)} />
         <Stack.Screen name="consent" options={sheet('')} />
       </Stack.Protected>
       <Stack.Protected guard={status === 'ready' || status === 'signedOut'}>
