@@ -9,6 +9,9 @@ export type EngineConfig = {
   freezeEveryDays: number;
   maxFreezes: number;
   comebackMultiplier: number;
+  /** XP for an extra activity the user confirmed (not a habit). Only XP: no stage, streak or badge count. */
+  xpPerExtra: number;
+  maxExtrasPerDay: number;
 };
 
 export const RULES: Record<number, EngineConfig> = {
@@ -21,6 +24,9 @@ export const RULES: Record<number, EngineConfig> = {
     freezeEveryDays: 7,
     maxFreezes: 2,
     comebackMultiplier: 2,
+    // Added 16 Dec 2026, before any extra existed: no stored history changes.
+    xpPerExtra: 5,
+    maxExtrasPerDay: 3,
   },
 };
 

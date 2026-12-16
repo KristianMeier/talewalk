@@ -268,3 +268,11 @@ export function templateChapter(f: WeekFacts): ChapterText {
     ][i] ?? '';
   return { title, body, cliffhanger };
 }
+
+/** Points for these would reward the body, which Talewalk stays out of (on top of goalCategory). */
+const BODY_WORDS =
+  /\d\s*(?:kg|kilo|lbs?|pounds?|km|kcal)|weigh|calor|kalori|vægt|gym|fitness|workout|motion|løb|run(?:ning)?\b|jog|(?<!\p{L})sov(?!\p{L})|slept|nap(?:ped)?\b|sleep/iu;
+
+/** May an extra activity earn XP? Nothing about health, the body or worse (SPEC 0.3). */
+export const extraAllowed = (label: string): boolean =>
+  goalCategory(label) === 'ok' && !BODY_WORDS.test(label);

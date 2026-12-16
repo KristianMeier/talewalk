@@ -22,7 +22,7 @@ flowchart LR
   guard -. invalid, refused, no consent .-> tpl[Template chapter] --> app
 ```
 
-There is no arrow from the AI to the game state. Whatever the model writes, it cannot give a point.
+There is no arrow from the AI to the game state. Whatever the model writes, it cannot give a point. By voice, the model may *suggest* habits and up to three "extras" (other good things you did); nothing counts until you confirm it, and the rules engine then gives a fixed 5 XP per extra, at most 3 a day.
 
 ## The rules engine
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { chapterProblem, goalCategory, templateChapter, wordCount } from './guards.js';
+import {
+  chapterProblem,
+  extraAllowed,
+  goalCategory,
+  templateChapter,
+  wordCount,
+} from './guards.js';
 
 const body = (n: number, extra = '') => `${'ord '.repeat(n - wordCount(extra))}${extra}`;
 const chapter = (over = {}) => ({
@@ -95,4 +101,25 @@ describe('templateChapter', () => {
       }
     },
   );
+});
+
+describe('extraAllowed', () => {
+  it('allows everyday deeds and refuses health and the body', () => {
+    for (const ok of [
+      'Tidied the garage',
+      'Ryddede garagen',
+      'Helped a neighbour',
+      'Malede hegnet',
+    ])
+      expect([ok, extraAllowed(ok)]).toEqual([ok, true]);
+    for (const no of [
+      'Lost 2 kg',
+      'Went for a run',
+      'Løb 5 km',
+      'Gym',
+      'Sov otte timer',
+      'Took my medicine',
+    ])
+      expect([no, extraAllowed(no)]).toEqual([no, false]);
+  });
 });

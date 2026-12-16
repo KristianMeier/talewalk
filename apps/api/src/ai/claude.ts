@@ -2,6 +2,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import {
   chapterProblem,
   type ChapterText,
+  EXTRA_LABEL_MAX,
+  extraAllowed,
   HabitIdea,
   type Locale,
   goalCategory,
@@ -42,7 +44,13 @@ export type VoiceInput = {
   transcript: string;
   habits: { ref: string; name: string; days: ('today' | 'yesterday')[] }[];
 };
-export type VoiceOutput = { done: { habit: string; day: 'today' | 'yesterday' }[] };
+export type VoiceOutput = {
+  done: { habit: string; day: 'today' | 'yesterday' }[];
+  /** Things done besides the habits, already filtered; the user still has to confirm them. */
+  extras: { what: string; day: 'today' | 'yesterday' }[];
+};
+/** At most this many extras are suggested from one recording (the engine caps the XP per day). */
+export const MAX_EXTRA_SUGGESTIONS = 3;
 
 /** Everything the app asks Claude. Injected, so tests never call the real API. */
 export interface Ai {
@@ -105,6 +113,12 @@ const voiceSchema = (refs: string[]) =>
         day: { type: 'string', enum: ['today', 'yesterday'] },
       }),
     ),
+    extras: array(
+      object({
+        what: { type: 'string', description: 'What was done, at most 40 characters.' },
+        day: { type: 'string', enum: ['today', 'yesterday'] },
+      }),
+    ),
   });
 
 // Structured outputs cannot enforce lengths or ranges: Zod does.
@@ -129,7 +143,17 @@ const RawChapter = z.object({
 });
 const RawVoice = z.object({
   done: z.array(z.object({ habit: z.string(), day: z.enum(['today', 'yesterday']) })),
+  extras: z.optional(z.array(z.object({ what: z.string(), day: z.enum(['today', 'yesterday']) }))),
 });
+
+/** An extra the user may be offered: short, plain text, and nothing about health or worse. */
+export function extraLabel(what: string): string | null {
+  const label = clean(what, 200).replace(/[.!]+$/, '');
+  if (!label || label.length > EXTRA_LABEL_MAX) return null;
+  if (/https?:|www\.|[{}[\]`*#]/i.test(label)) return null;
+  if (!extraAllowed(label)) return null;
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
 
 export function readIdeas(json: unknown): DesignerOutput | null {
   const raw = RawIdeas.safeParse(json);
@@ -177,11 +201,21 @@ export function readVoice(json: unknown, input: VoiceInput): VoiceOutput | null 
   const refs = new Set(input.habits.map((h) => h.ref));
   if (raw.data.done.some((d) => !refs.has(d.habit))) return null;
   const seen = new Set<string>();
+  const habitNames = new Set(input.habits.map((h) => h.name.trim().toLowerCase()));
+  const extras: VoiceOutput['extras'] = [];
+  for (const x of raw.data.extras ?? []) {
+    const label = extraLabel(x.what);
+    const key = `${label?.toLowerCase()}|${x.day}`;
+    if (!label || habitNames.has(label.toLowerCase()) || seen.has(key)) continue;
+    seen.add(key);
+    extras.push({ what: label, day: x.day });
+  }
   return {
     done: raw.data.done.filter((d) => {
       const key = `${d.habit}|${d.day}`;
       return allowed.has(key) && !seen.has(key) && seen.add(key);
     }),
+    extras: extras.slice(0, MAX_EXTRA_SUGGESTIONS),
   };
 }
 
@@ -341,7 +375,11 @@ export function createMockAi(): Ai {
             !/ikke|not/.test(text),
         )
         .map((h) => ({ habit: h.ref, day: 'today' as const }));
-      return { output: { done }, model: 'mock', usage };
+      // "… and I also <something>" becomes one extra, so the flow can be tried without Claude.
+      const also = /(?:and i also|og jeg har også|og jeg)\s+(.+)$/i.exec(input.transcript)?.[1];
+      const label = also ? extraLabel(also) : null;
+      const extras = label ? [{ what: label, day: 'today' as const }] : [];
+      return { output: { done, extras }, model: 'mock', usage };
     },
   };
 }

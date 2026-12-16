@@ -8,6 +8,8 @@ export type DayEvent = {
   plan: PlanItem[];
   /** In the order they were checked off. `hour` = local hour, only when done on the same day. */
   checkins: { habitId: string; hour?: number }[];
+  /** Extra activities the user confirmed that day (not habits). Only XP, at most maxExtrasPerDay. */
+  extras?: number;
   closed: boolean;
 };
 
@@ -180,6 +182,14 @@ function applyDay(s: GameState, e: DayEvent, configOf: (season: number) => Engin
     miss(s, e.date);
   }
 
+  const extras = Math.min(e.extras ?? 0, configOf(s.seasonNumber).maxExtrasPerDay);
+  if (extras > 0) {
+    const config = configOf(s.seasonNumber);
+    s.xp += extras * config.xpPerExtra;
+    s.level = levelProgress(s.xp, config).level;
+    award(s, config, e.date);
+  }
+
   // "x times a week" is judged when the week is over, and only for weeks made of flexible habits
   // alone: then missing every target counts as one missed day.
   if (e.closed && weekday(e.date) === 7 && week.fixedDays === 0) {
@@ -205,25 +215,35 @@ export function applyEvents(
 export type History = {
   plans: { date: string; items: PlanItem[] }[];
   checkins: { habitId: string; date: string; checkedAt: number; hour?: number }[];
+  extras?: { date: string }[];
 };
 
 /** The history as one event per day, from the first day to today (which is still open). */
 export function toEvents(history: History, today: string): DayEvent[] {
-  const dates = [...history.plans.map((p) => p.date), ...history.checkins.map((c) => c.date)]
+  const extras = history.extras ?? [];
+  const dates = [
+    ...history.plans.map((p) => p.date),
+    ...history.checkins.map((c) => c.date),
+    ...extras.map((x) => x.date),
+  ]
     .filter((d) => d <= today)
     .sort();
   const first = dates[0];
   if (!first) return [];
   const plans = new Map(history.plans.map((p) => [p.date, p.items]));
-  return dateRange(first, today).map((date) => ({
-    date,
-    plan: plans.get(date) ?? [],
-    checkins: history.checkins
-      .filter((c) => c.date === date)
-      .sort((a, b) => a.checkedAt - b.checkedAt || (a.habitId < b.habitId ? -1 : 1))
-      .map((c) => ({ habitId: c.habitId, ...(c.hour === undefined ? {} : { hour: c.hour }) })),
-    closed: date < today,
-  }));
+  return dateRange(first, today).map((date) => {
+    const n = extras.filter((x) => x.date === date).length;
+    return {
+      date,
+      plan: plans.get(date) ?? [],
+      checkins: history.checkins
+        .filter((c) => c.date === date)
+        .sort((a, b) => a.checkedAt - b.checkedAt || (a.habitId < b.habitId ? -1 : 1))
+        .map((c) => ({ habitId: c.habitId, ...(c.hour === undefined ? {} : { hour: c.hour }) })),
+      ...(n ? { extras: n } : {}),
+      closed: date < today,
+    };
+  });
 }
 
 /** The whole game state from the stored history. */

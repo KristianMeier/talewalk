@@ -106,7 +106,10 @@ export const da: Texts = {
     comebackText: 'Tågen letter, når du gør det. Dagens første vane giver dobbelt XP.',
     newHabit: 'Ny vane',
     full: 'Du har fem vaner. Det er rigeligt at gå med.',
-    voice: 'Kryds af med stemmen',
+    voice: 'Fortæl om din dag',
+    voiceText: 'Vi krydser dine vaner af, og andre gode ting, du har gjort, giver ekstra XP.',
+    extras: 'Ekstra i dag',
+    extraUndoText: 'Skal den fjernes igen? XP’en forsvinder også.',
     undo: 'Fortryd',
     edit: 'Rediger',
     yesterday: 'I går',
@@ -332,25 +335,31 @@ export const da: Texts = {
     aiYes: 'Tillad AI',
     aiNo: 'Brug uden AI',
     without: 'Alt i Talewalk virker uden AI. Kapitlerne kommer så fra færdige fortællinger.',
-    voiceTitle: 'Kryds af med stemmen?',
+    voiceTitle: 'Fortæl om din dag med stemmen?',
     voiceText:
-      'Når du trykker på mikrofonen, kan du sige, hvad du har gjort. Optagelsen sendes til ElevenLabs, som laver den om til tekst. Teksten og navnene på dagens og gårsdagens vaner sendes til Claude fra Anthropic, som finder dem, du nævnte.',
+      'Når du trykker på mikrofonen, kan du fortælle, hvad du har gjort. Optagelsen sendes til ElevenLabs, som laver den om til tekst. Teksten og navnene på dagens og gårsdagens vaner sendes til Claude fra Anthropic, som finder de vaner, du nævnte, og andre gode ting, du har gjort.',
     voiceSent: [
       'Optagelsen (højst 30 sekunder) – til ElevenLabs',
       'Teksten af det, du sagde – til Anthropic',
       'Navnene på dagens og gårsdagens vaner, undtagen dem du ikke deler med AI – til Anthropic',
     ],
     voiceNote:
-      'Alt, hvad du siger højt, sendes, også hvis du nævner en vane, du ikke deler med AI. Talewalk gemmer aldrig selv optagelsen eller teksten. ElevenLabs og Anthropic behandler dem efter deres egne vilkår.',
+      'Alt, hvad du siger højt, sendes, også hvis du nævner en vane, du ikke deler med AI. Talewalk gemmer aldrig selv optagelsen eller teksten. Kun en ekstra ting, du bekræfter, gemmes som en kort linje, fx “Ryddede garagen”. ElevenLabs og Anthropic behandler resten efter deres egne vilkår.',
     voiceYes: 'Tillad stemme',
     voiceNo: 'Ikke nu',
     change: 'Du kan altid ændre det i Indstillinger.',
   },
   voice: {
-    title: 'Kryds af med stemmen',
-    hint: 'Sig, hvad du har gjort. Dine vaner står lige nedenunder.',
+    title: 'Fortæl om din dag',
+    hint: 'Fortæl, hvad du har lavet i dag. Dine vaner står lige nedenunder.',
     review: 'De markerede vaner krydses af, når du bekræfter. Tryk på en for at ændre den.',
-    confirmCount: (n) => (n === 1 ? 'Kryds 1 vane af' : `Kryds ${n} vaner af`),
+    confirmCount: (n) => `Bekræft (${n})`,
+    noHabits: 'Ingen af dine vaner denne gang, men noget ekstra.',
+    extrasTitle: 'Ekstra',
+    extrasText:
+      'Ting, du har gjort ud over dine vaner. Tryk på en for at fravælge den. Højst 3 om dagen.',
+    extraXp: '+5 XP',
+    extraFailed: 'De ekstra ting kunne ikke gemmes lige nu. Dine vaner er krydset af.',
     suggested: 'Bliver krydset af',
     start: 'Start optagelse',
     stop: 'Stop optagelse',
@@ -423,7 +432,7 @@ export const da: Texts = {
   },
   privacy: {
     title: 'Privatlivspolitik',
-    updated: 'Opdateret 30. november 2026',
+    updated: 'Opdateret 16. december 2026',
     sections: [
       [
         'Hvem har ansvaret',
@@ -431,7 +440,7 @@ export const da: Texts = {
       ],
       [
         'Hvad der gemmes',
-        'Dine vaner, afkrydsninger, følgesvend, spiltilstand, kapitler og indstillinger. Opretter du en konto: din email og dit navn (fra dig, Apple eller Google; Apple kan give en privat relay-adresse) og for email-konti et omregnet kodeord. Logger du ind med Apple, gemmes et krypteret token, som kun bruges til at annullere login, når du sletter kontoen. Gæster har hverken email eller navn. For AI-kald gemmes kun tal, fx tid og længde, aldrig indholdet. For gæster tæller en omregnet form af IP-adressen AI-kald, og den fjernes efter to dage.',
+        'Dine vaner, afkrydsninger, ekstra ting, du har bekræftet, følgesvend, spiltilstand, kapitler og indstillinger. Opretter du en konto: din email og dit navn (fra dig, Apple eller Google; Apple kan give en privat relay-adresse) og for email-konti et omregnet kodeord. Logger du ind med Apple, gemmes et krypteret token, som kun bruges til at annullere login, når du sletter kontoen. Gæster har hverken email eller navn. For AI-kald gemmes kun tal, fx tid og længde, aldrig indholdet. For gæster tæller en omregnet form af IP-adressen AI-kald, og den fjernes efter to dage.',
       ],
       [
         'Hvorfor',
@@ -443,7 +452,7 @@ export const da: Texts = {
       ],
       [
         'Stemme – ElevenLabs og Anthropic',
-        'Kun hvis du tillader det, for sig. Optagelsen sendes til ElevenLabs for at blive til tekst, og teksten og navnene på dagens og gårsdagens vaner sendes til Anthropic. Talewalk gemmer aldrig optagelsen eller teksten. ElevenLabs behandler optagelsen efter sine egne vilkår.',
+        'Kun hvis du tillader det, for sig. Optagelsen sendes til ElevenLabs for at blive til tekst, og teksten og navnene på dagens og gårsdagens vaner sendes til Anthropic. Talewalk gemmer aldrig optagelsen eller teksten. Kun en ekstra ting, du bekræfter, gemmes som en kort linje (højst 40 tegn) med datoen. ElevenLabs behandler optagelsen efter sine egne vilkår.',
       ],
       [
         'Hvem der hjælper os',

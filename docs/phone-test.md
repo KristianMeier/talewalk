@@ -19,7 +19,7 @@ Gennemgået 30. nov. 2026. "Maskine" = automatiske tests, simulator, konfigurati
 
 - [ ] **A. Start:** luk appen helt, og åbn den igen. Log ud, og vælg "Kom i gang uden konto". Gå hele vejen til "I dag".
 - [ ] **B. Uden net:** slå flytilstand til, kryds en vane af, luk appen, åbn den, og slå nettet til. Afkrydsningen skal stadig være der.
-- [ ] **C. Stemme:** skift til dansk. Sig nej til mikrofonen først: appen skal forklare det og stadig virke. Tillad den så i iPhonens Indstillinger, og sig, hvad du har gjort. Intet må krydses af, før du trykker "Kryds af".
+- [ ] **C. Stemme:** skift til dansk. Sig nej til mikrofonen først: appen skal forklare det og stadig virke. Tillad den så i iPhonens Indstillinger, tryk "Fortæl om din dag", og fortæl, hvad du har gjort, også noget, der ikke er en vane (fx "jeg ryddede garagen"). Den ekstra ting skal stå med +5 XP. Intet må krydses af eller gemmes, før du trykker "Bekræft". Bagefter står den under "Ekstra i dag", og et tryk på den kan fortryde den.
 - [ ] **D. Widget:** læg den lille, den mellemste og den på låseskærmen ind. Tallene skal følge med efter en afkrydsning.
 - [ ] **E. Påmindelse:** sæt en vane til om to minutter, lås telefonen, og vent.
 - [ ] **F. Tilgængelighed:** VoiceOver på "I dag" og "Rejse". Største tekststørrelse. "Reducer bevægelse": figuren må ikke animere. Kortet skal rulle uden hak.

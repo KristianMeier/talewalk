@@ -15,7 +15,7 @@ kristiankassoemeier@gmail.com
 ```
 Talewalk turns small habits into a journey. Pick one to five habits. Every day you do one, your companion walks a stage along the Coast Path, and every Monday your own week becomes a chapter in your book.
 
-Please try: starting without an account, checking off habits (also in flight mode), the map, the chapters, checking off by voice, reminders and the widget. Tell us what is confusing or does not work.
+Please try: starting without an account, checking off habits (also in flight mode), the map, the chapters, telling about your day by voice, reminders and the widget. Tell us what is confusing or does not work.
 
 To look around with sample data: tap "Sign in" at the bottom and use demo / demo.
 
@@ -65,9 +65,9 @@ No account is needed: tap "Start without an account". The prologue is the first 
 
 To see several weeks of data: tap "Sign in" at the bottom and use demo / demo. Every sign-in gets its own private copy of the sample data, so it can also be deleted.
 
-AI is optional and off by default. Text AI (Anthropic) and voice (ElevenLabs and Anthropic) have separate consent screens, shown before anything is sent: Profile > gear > AI. Everything works without them. Points, levels and streaks come from a deterministic rules engine; AI cannot change them. Every chapter can be reported and hidden.
+AI is optional and off by default. Text AI (Anthropic) and voice (ElevenLabs and Anthropic) have separate consent screens, shown before anything is sent: Profile > gear > AI. Everything works without them. Points, levels and streaks come from a deterministic rules engine. By voice, AI may suggest habits and extra activities; nothing counts until the user confirms it, and the rules engine then gives a fixed 5 XP per extra (at most 3 a day). Every chapter can be reported and hidden.
 
-The microphone is only used after tapping "Check off by voice" and "Start recording". Notifications are local only.
+The microphone is only used after tapping "Tell about your day" and "Start recording". Notifications are local only.
 
 Users cannot see each other. There are no purchases, ads, tracking or health features. Delete everything: Profile > gear > Delete everything.
 ```

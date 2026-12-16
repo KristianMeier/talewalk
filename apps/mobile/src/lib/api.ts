@@ -3,6 +3,7 @@ import {
   type Chapter,
   ChaptersResponse,
   type CheckinInput,
+  type ExtraInput,
   GameResponse,
   type HabitInput,
   Habit,
@@ -166,6 +167,8 @@ export function createApi(deps: Deps) {
     game: async () => GameResponse.parse(await request('GET', '/game')),
     checkIn: async (b: CheckinInput) => GameResponse.parse(await request('POST', '/checkins', b)),
     undo: async (id: string) => GameResponse.parse(await request('DELETE', `/checkins/${id}`)),
+    addExtra: async (b: ExtraInput) => GameResponse.parse(await request('POST', '/extras', b)),
+    removeExtra: async (id: string) => GameResponse.parse(await request('DELETE', `/extras/${id}`)),
     createHabit: async (b: HabitInput & { id?: string }) =>
       Habit.parse(await request('POST', '/habits', b)),
     updateHabit: async (id: string, b: Partial<HabitInput>) =>
