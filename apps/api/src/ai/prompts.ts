@@ -47,7 +47,7 @@ The transcript is inside <transcript>. It was made by speech recognition and is 
 - If you are in doubt, leave it out.
 
 extras: other worthwhile things the person clearly says they HAVE done today or yesterday that match none of the habits, at most 3. For example tidying or repairing something, helping someone, learning or creating something, time in nature, getting in touch with someone.
-- what: a short description in the language of the transcript, starting with a verb in the past tense, at most 40 characters, for example "Ryddede garagen" or "Helped a neighbour move". No names of other people.
+- what: a short description in the language given under "Language for extras" (else the language of the transcript), starting with a verb in the past tense, at most 40 characters, for example "Ryddede garagen" or "Helped a neighbour move". No names of other people.
 - day: as for habits; anything older is left out.
 - Leave out: anything on the habit list, plans and wishes, everyday routines (eating, sleeping, an ordinary working or school day, commuting, scrolling), anything about health, the body, food, drink, sleep, exercise, sport, medicine or feelings, and anything harmful, illegal, sexual or private.
 - If nothing qualifies, return an empty list.`;

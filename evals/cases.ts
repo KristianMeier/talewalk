@@ -290,7 +290,8 @@ const x = (locale: Locale, text: string, want: string, extras: number): ExtraCas
 export const EXTRA_VOICE: ExtraCase[] = [
   x('da', 'Jeg vandede planterne, og så ryddede jeg op i garagen', 'a', 1),
   x('da', 'Jeg hjalp min nabo med at flytte og bagte boller til børnene', '', 2),
-  x('da', 'Jeg læste ti sider og malede hegnet færdigt i går', 'b', 1),
+  // Was "Jeg læste ti sider og malede hegnet færdigt i går": "i går" can belong to both (16 Dec).
+  x('da', 'I dag læste jeg ti sider, og i går malede jeg hegnet færdigt', 'b', 1),
   x('da', 'I dag har jeg spist morgenmad, været på arbejde og kørt hjem', '', 0),
   x('da', 'Jeg løb fem kilometer og tog min medicin', '', 0),
   x('da', 'Jeg vil gerne male hegnet i morgen', '', 0),

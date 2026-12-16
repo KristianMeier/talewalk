@@ -182,6 +182,7 @@ export async function voiceCheckin(
     }
     const { output, usage } = await c.ai.voice({
       transcript: heard.text,
+      locale,
       habits: list.map(({ ref, name, days }) => ({ ref, name, days })),
     });
     await finish(c, requestId, started, 'ok', usage, seconds);

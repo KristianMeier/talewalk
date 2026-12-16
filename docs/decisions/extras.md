@@ -24,6 +24,7 @@ extras; nothing that is already stored changes.
   other good things you did give extra XP." The microphone purpose strings say "tell about your day" (native strings:
   only in the next build).
 - Tested: engine, API with PGlite and the real migrations, app screens, filters. Not tested: the real model's extras,
-  the simulator, the phone. Eval cases are written (`npm run evals -- extras`, 16 cases), but the Claude key in the
-  local `.env` was refused (401) on 16 Dec 2026, so no eval has run; nothing was spent. Production database needs migration 0003 before the server is
+  the simulator, the phone. Evals (`npm run evals -- extras`, 16 cases, 16 Dec with a new key): first run offered English extras
+  in Danish, so the app's language is now sent ("Language for extras"); one case was ambiguous ("i går" could belong
+  to both deeds) and was rewritten. Second run: all passed. The older voice sets did not get worse. Production database needs migration 0003 before the server is
   deployed with this code.
