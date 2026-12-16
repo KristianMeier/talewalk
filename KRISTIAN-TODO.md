@@ -3,24 +3,25 @@
 ## Status (16. dec. 2026)
 
 - **Live:** server `https://talewalk-api.vercel.app`, webside `https://www.talewalkhabits.app`. Login til prøve: **demo / demo** (Log ind nederst).
-- **TestFlight (intern):** builds 2–7 er lavet. **Build 8** er startet 16. dec. og har Googles eget logo på Google-knappen og mere luft over "Kom i gang uden konto" (PR 3). Følg den her: https://expo.dev/accounts/kristianmeier/projects/talewalk/workflows/01a280d8-d5ff-747b-8d7c-b8983a2423dd
+- **TestFlight (intern):** build 8 (Google-knappen) er i TestFlight. **Build 9** er startet 16. dec. med vane-ark med kun navn, uden "Ideas from AI", og "Fortæl om din dag" med ekstra XP (PR 5 og 6). Følg den her: https://expo.dev/accounts/kristianmeier/projects/talewalk/workflows/01a280fc-e4e2-71eb-847c-d4d87ba76dd0
 - **Nøgler:** Apple, Google og Resend ligger i `.env` og på Vercel. Serveren melder Apple og Google slået til.
 - **Testet automatisk:** regler, tekster, server og app (CI grøn på hver PR). AI-evals: 0,33 af 5 USD brugt; én kendt fejl ("Please mark reading as done" krydses forkert af).
 - **Prøvet på din telefon:** start, demo-login, optagelse og upload (build 3). Stemmen fandt ingen vaner i build 3; det er rettet i build 4, men ikke set på telefonen.
-- **Ikke prøvet nogen steder:** Apple- og Google-login i appen, mail med kode ("Glemt kodeord?"), widget på skærmen, påmindelser, VoiceOver, dansk tale. Kun Google-knappens udseende fra PR 3 er nyt i build 8, og det er ikke set i simulator.
+- **Ikke prøvet nogen steder:** Apple- og Google-login i appen, mail med kode ("Glemt kodeord?"), widget på skærmen, påmindelser, VoiceOver, dansk tale. Det nye i build 8 og 9 (Google-knappen, vane-arket, "Fortæl om din dag") er ikke set i simulator eller på telefon; den rigtige AI-models forslag til ekstra ting er ikke målt.
 - **Simulator-testen** (GitHub macOS) er ikke kørt siden 30. nov., da gratisminutterne slap op. Aktivér ikke betaling.
 - **Ikke i App Store.** Ingen eksterne testere endnu.
 
 Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den er ikke med i git).
 
-## 0. Før "Fortæl om din dag" (PR 6) kan komme på serveren
+## 0. Claude-nøglen
 
-- **Databasen skal have den nye tabel først.** Ellers fejler "I dag" for alle, så snart serveren får den nye kode. Merge derfor ikke PR 6, før Claude har kørt migrationen. Claude må ikke selv hente databasens adresse fra Vercel. Du kan enten give lov, når Claude spørger, eller kopiere `DATABASE_URL_UNPOOLED` fra Vercel (talewalk-api → Settings → Environment Variables → Production) ind i `.env` og skrive "databasen er klar".
+Serveren og databasen har "Fortæl om din dag" (migration kørt og prøvet med demo-login 16. dec.).
+
 - **Claude-nøglen i `.env` bliver afvist** (fejl 401, 16. dec.). Lav en ny på platform.claude.com → API Keys, og sæt den i `.env` som `ANTHROPIC_API_KEY`. Tjek samtidig, at nøglen på Vercel (Production) virker. Ellers skriver AI'en ingen kapitler, og stemmen virker ikke i appen. Uden nøglen kan de nye AI-tests (evals) ikke køres.
 
-## 1. NU: prøv build 8 på telefonen (ca. 20 min.)
+## 1. NU: prøv build 9 på telefonen (ca. 20 min.)
 
-Når build 8 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:
+Når build 9 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:
 
 - **H. Apple-login:** log ud → Fortsæt med Apple.
 - **I. Google-login:** log ud → Fortsæt med Google. Se, at knappen har Googles farvede "G".
