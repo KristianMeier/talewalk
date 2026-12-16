@@ -157,7 +157,8 @@ export function createApp(deps: AppDeps = defaultDeps()): Express {
   });
   app.get('/api/auth-providers', (_req, res) => {
     const social = deps.auth().options.socialProviders;
-    res.json({ apple: !!social?.apple, google: !!social?.google });
+    // google stays false so builds 8 and 9 hide their Google button.
+    res.json({ apple: !!social?.apple, google: false });
   });
 
   app.post('/api/guest', async (req, res) => {

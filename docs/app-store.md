@@ -65,7 +65,7 @@ Keywords da: vaner,vane,rutine,eventyr,historie,mål,streak,dagligt,planlægger,
 ## App Privacy answers
 
 Data used to track: none. Linked to the user, for App Functionality only:
-Contact Info (email, name – from the user, Apple or Google, incl. Apple's private relay address), User Content (audio data – only with consent, not stored by us; other user content – habits, companion, chapters, short lines for extra activities the user confirmed), Identifiers (user ID). Not collected: health, location, contacts, browsing, purchases, diagnostics, usage data.
+Contact Info (email, name – from the user or Apple, incl. Apple's private relay address), User Content (audio data – only with consent, not stored by us; other user content – habits, companion, chapters, short lines for extra activities the user confirmed), Identifiers (user ID). Not collected: health, location, contacts, browsing, purchases, diagnostics, usage data.
 
 ## Age questionnaire
 

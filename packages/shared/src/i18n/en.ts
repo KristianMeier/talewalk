@@ -24,7 +24,6 @@ export const en = {
     tagline: 'Your habits write the story',
     guest: 'Start without an account',
     apple: 'Continue with Apple',
-    google: 'Continue with Google',
     email: 'Continue with email',
     privacy: 'Privacy policy',
     mapLabel: 'A path along the coast towards a lighthouse',
@@ -43,14 +42,15 @@ export const en = {
     name: 'Name',
     forgot: 'Forgot password?',
     forgotText:
-      'Enter your email. If it belongs to an account, we send a 6-digit code that works for 5 minutes.',
+      'Enter your email. If it belongs to an account with a password, we send a 6-digit code that works for 5 minutes. With Apple, use the Apple button instead.',
     sendCode: 'Send code',
     code: 'Code',
     newPassword: 'New password',
     reset: 'Choose new password',
     resetDone: 'Your password is changed. Sign in with the new one.',
     wrong: 'The email or password is not right.',
-    exists: 'There is already an account with this email. Sign in the way you did the first time.',
+    exists:
+      'There is already an account with this email. Sign in the way you did the first time, for example with Apple.',
     badCode: 'The code is wrong or too old. Ask for a new one.',
     badEmail: 'Check the email address.',
     shortPassword: 'The password must have at least 10 characters.',
@@ -434,7 +434,7 @@ export const en = {
       ],
       [
         'What is saved',
-        'Your habits, check-ins, extra things you confirmed, companion, game state, chapters and settings. If you create an account: your email and name (from you, Apple or Google; Apple may give a private relay address) and, for email accounts, a scrambled password. If you sign in with Apple, an encrypted token that is only used to cancel the sign-in when you delete your account. Guests have no email or name. For AI requests only numbers are saved, such as time and length, never the content. For guests, a scrambled form of the IP address counts AI requests and is removed after two days.',
+        'Your habits, check-ins, extra things you confirmed, companion, game state, chapters and settings. If you create an account: your email and name (from you or Apple; Apple may give a private relay address) and, for email accounts, a scrambled password. If you sign in with Apple, an encrypted token that is only used to cancel the sign-in when you delete your account. Guests have no email or name. For AI requests only numbers are saved, such as time and length, never the content. For guests, a scrambled form of the IP address counts AI requests and is removed after two days.',
       ],
       [
         'Why',
@@ -450,7 +450,7 @@ export const en = {
       ],
       [
         'Who helps us',
-        'Vercel (server, Frankfurt), Neon (database, Frankfurt), Resend (only the email with a code for a new password), Anthropic and ElevenLabs (only with your consent), Apple and Google (only if you sign in with them). Some are American companies; transfers rely on the EU–US Data Privacy Framework or the EU’s standard contracts.',
+        'Vercel (server, Frankfurt), Neon (database, Frankfurt), Resend (only the email with a code for a new password), Anthropic and ElevenLabs (only with your consent), Apple (only if you sign in with it). Some are American companies; transfers rely on the EU–US Data Privacy Framework or the EU’s standard contracts.',
       ],
       [
         'How long',

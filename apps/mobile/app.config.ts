@@ -15,26 +15,14 @@ const fs = require('fs') as {
 };
 
 /**
- * app.json plus the parts of Google/Apple login that must stay out of a build until
- * the keys exist:
- * - Google Sign-In's config plugin refuses to run without an iOS URL scheme, which is the iOS
- *   client id reversed. Added only when EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID is set.
+ * app.json plus the part of Apple login that must stay out of a build until the keys exist:
  * - Sign in with Apple's entitlement (`ios.usesAppleSignIn`) and plugin only when
  *   EXPO_PUBLIC_APPLE_SIGN_IN=true, so an iOS build never asks for a capability that is not
  *   enabled on the App ID yet.
  * Set the variables in EAS (environment variables for the build profile) or apps/mobile/.env.local.
  */
-export function googleIosUrlScheme(iosClientId: string | undefined): string | undefined {
-  const id = (iosClientId ?? '').trim();
-  const suffix = '.apps.googleusercontent.com';
-  if (!id.endsWith(suffix)) return undefined;
-  return `com.googleusercontent.apps.${id.slice(0, -suffix.length)}`;
-}
-
 export function withSocialLogin(config: ExpoConfig, env: NodeJS.ProcessEnv): ExpoConfig {
   const plugins = [...(config.plugins ?? [])];
-  const scheme = googleIosUrlScheme(env['EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID']);
-  if (scheme) plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme: scheme }]);
   const apple = (env['EXPO_PUBLIC_APPLE_SIGN_IN'] ?? '').trim().toLowerCase() === 'true';
   if (apple) plugins.push('expo-apple-authentication');
   const result: ExpoConfig = {

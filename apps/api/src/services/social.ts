@@ -1,5 +1,5 @@
 import { createPrivateKey, sign } from 'node:crypto';
-import type { AppleOptions, GoogleOptions } from 'better-auth/social-providers';
+import type { AppleOptions } from 'better-auth/social-providers';
 
 /** The bundle id: native Apple ID tokens carry it as audience. */
 export const APP_ID = 'app.talewalk';
@@ -71,7 +71,8 @@ export function appleTokensFromEnv(
   };
 }
 
-export type SocialProviders = { apple?: AppleOptions; google?: GoogleOptions };
+/** Apple only: Google sign-in was removed on 17 Dec 2026 (docs/decisions/no-google.md). */
+export type SocialProviders = { apple?: AppleOptions };
 
 /** A provider exists only when its keys do. Apple needs the .p8, or deletion could not revoke. */
 export function socialFromEnv(env: Env = process.env): SocialProviders {
@@ -79,10 +80,6 @@ export function socialFromEnv(env: Env = process.env): SocialProviders {
   if (appleKeyFromEnv(env)) {
     out.apple = { clientId: APP_ID, clientSecret: 'unused-native-only', audience: [APP_ID] };
   }
-  const web = value(env, 'GOOGLE_CLIENT_ID');
-  const secret = value(env, 'GOOGLE_CLIENT_SECRET');
-  const ios = value(env, 'GOOGLE_IOS_CLIENT_ID');
-  if (web && secret) out.google = { clientId: ios ? [web, ios] : web, clientSecret: secret };
   return out;
 }
 
