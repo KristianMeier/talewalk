@@ -42,6 +42,8 @@ export type ChapterInput = {
 export type ChapterOutput = ChapterText & { mentioned: string[] };
 export type VoiceInput = {
   transcript: string;
+  /** The app's language: extras are written in it, whatever language was spoken. */
+  locale?: Locale;
   habits: { ref: string; name: string; days: ('today' | 'yesterday')[] }[];
 };
 export type VoiceOutput = {
@@ -323,7 +325,7 @@ export function createClaude(opts: {
       run(
         opts.fast,
         VOICE_PROMPT,
-        `<habits>\n${input.habits.map((h) => `${h.ref} | ${h.days.join(', ')} | ${clean(h.name, 60)}`).join('\n')}\n</habits>\n<transcript>\n${clean(input.transcript)}\n</transcript>`,
+        `${input.locale ? `Language for extras: ${input.locale === 'da' ? 'Danish' : 'English'}\n` : ''}<habits>\n${input.habits.map((h) => `${h.ref} | ${h.days.join(', ')} | ${clean(h.name, 60)}`).join('\n')}\n</habits>\n<transcript>\n${clean(input.transcript)}\n</transcript>`,
         voiceSchema(input.habits.map((h) => h.ref)),
         (j) => readVoice(j, input),
       ),

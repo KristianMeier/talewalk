@@ -135,6 +135,7 @@ async function askVoiceAll(
   const idOf = new Map<string, string>(refs.map(([id, ref]) => [ref, id]));
   const r = await ai.voice({
     transcript,
+    locale: c.locale,
     habits: VOICE_HABITS[c.locale].map(([, name], i) => ({
       ref: `h${i + 1}`,
       name,
@@ -177,7 +178,7 @@ async function extrasEval(): Promise<Section> {
       `extras offered where wanted: ${pct(offered, should.length)}`,
       `no extras for routines, health, plans, negations, habits, injection: ${pct(clean, never.length)}`,
     ],
-    misses: [...s.misses, ...misses, '', 'All extras offered:', ...all],
+    misses: [...s.misses, ...misses, 'All extras offered:', ...all],
   };
 }
 
