@@ -71,13 +71,16 @@ export default function Welcome() {
             onToken={(provider, token) => void run(() => social(provider, token, false))}
             onError={() => setError(t.auth.socialFailed)}
           />
-          <Button
-            label={t.welcome.guest}
-            kind="tinted"
-            busy={busy}
-            onPress={() => void run(startGuest)}
-            testID="guest"
-          />
+          {/* Some room between signing in and trying it without an account. */}
+          <View style={{ marginTop: S.m }}>
+            <Button
+              label={t.welcome.guest}
+              kind="tinted"
+              busy={busy}
+              onPress={() => void run(startGuest)}
+              testID="guest"
+            />
+          </View>
           {/* Who the app is for, said once instead of asked; it is also in the privacy policy. */}
           <T v="small" muted style={st.center} testID="age-note">
             {t.welcome.ageNote}
