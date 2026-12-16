@@ -3,11 +3,11 @@
 ## Status (17. dec. 2026)
 
 - **Live:** server `https://talewalk-api.vercel.app`, webside `https://www.talewalkhabits.app`. Login til prøve: **demo / demo** (Log ind nederst).
-- **TestFlight (intern):** build 9 (vane-ark med kun navn, "Fortæl om din dag") er i TestFlight. **Build 10** er startet 17. dec. uden Google-login (PR 8). Følg den her: https://expo.dev/accounts/kristianmeier/projects/talewalk/workflows/01a2811f-7228-7601-8b31-2fd015c9fd47
+- **TestFlight (intern):** build 10 (uden Google) er i TestFlight; Apple-login, stemme-afkrydsning og "Glemt kodeord?" virker på din telefon (17. dec.). **Build 11** er startet 17. dec. uden ekstra point: stemmen krydser kun vaner af (PR 9). Følg den her: https://expo.dev/accounts/kristianmeier/projects/talewalk/workflows/01a28139-fe64-707b-a179-c1e027f23e15
 - **Nøgler:** Apple, Claude og Resend ligger i `.env` og på Vercel. Claude-nøglen på Vercel blev skiftet 17. dec.; stemmen er prøvet på serveren og virker. Google-login er fjernet (`docs/decisions/no-google.md`); GOOGLE_*-værdierne på Vercel bruges ikke længere og kan slettes.
-- **Testet automatisk:** regler, tekster, server og app (CI grøn på hver PR). AI-evals: 0,35 af 5 USD brugt; ekstra ting 16 af 16 bestået; én kendt fejl ("Please mark reading as done" krydses forkert af).
+- **Testet automatisk:** regler, tekster, server og app (CI grøn på hver PR). AI-evals: 0,35 af 5 USD brugt; én kendt fejl ("Please mark reading as done" krydses forkert af).
 - **Prøvet på din telefon:** start, demo-login, optagelse og upload (build 3). Stemmen fandt ingen vaner i build 3; det er rettet i build 4, men ikke set på telefonen.
-- **Ikke prøvet nogen steder:** mail med kode ("Glemt kodeord?"), widget på skærmen, påmindelser, VoiceOver, dansk tale. Det nye i build 9 og 10 (vane-arket, "Fortæl om din dag", uden Google) er ikke set i simulator eller på telefon; den rigtige AI-model er målt på ekstra ting i evals, men ikke på telefonen.
+- **Ikke prøvet nogen steder:** widget på skærmen, påmindelser, VoiceOver, dansk tale. Vane-arket med kun navn og build 11 er ikke set i simulator eller på telefon.
 - **Simulator-testen** (GitHub macOS) er ikke kørt siden 30. nov., da gratisminutterne slap op. Aktivér ikke betaling.
 - **Ikke i App Store.** Ingen eksterne testere endnu.
 
@@ -17,13 +17,11 @@ Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den 
 
 Nøglen blev skrevet i chatten 17. dec. Lav en ny på platform.claude.com → API Keys, slet den gamle, og bed Claude lægge den i `.env` og på Vercel (skriv den ikke i chatten: læg den selv i `.env`, så klarer Claude Vercel).
 
-## 1. NU: prøv build 10 på telefonen (ca. 20 min.)
+## 1. NU: prøv build 11 på telefonen (ca. 20 min.)
 
-Når build 10 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:
+Når build 11 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:
 
-- **H. Apple-login:** log ud → Fortsæt med Apple. Der må ikke være nogen Google-knap.
-- **I. Fortæl om din dag:** sig fx "jeg vandede planterne og ryddede garagen". Vanen skal foreslås, og "Ryddede garagen" skal give +5 XP efter "Bekræft".
-- **J. Glemt kodeord:** din Gmail hører til din Apple-konto, så den får ingen kode (Apple-konti har intet kodeord). Opret en email-konto med en anden adresse, fx din Gmail med `+test` før @, log ud, og tryk "Glemt kodeord?". Koden skal komme på mail (tjek spam), og det nye kodeord skal virke.
+- **I. Fortæl om din dag:** sig fx "jeg vandede planterne". Vanen skal foreslås og krydses af efter "Bekræft". Der må ikke stå noget om ekstra point.
 
 Skriv bogstavet og hvad du så, når noget ikke virker. Et skærmbillede er nok.
 
