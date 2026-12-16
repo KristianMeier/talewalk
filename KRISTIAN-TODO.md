@@ -1,32 +1,29 @@
 # KRISTIAN-TODO
 
-## Status (16. dec. 2026)
+## Status (17. dec. 2026)
 
 - **Live:** server `https://talewalk-api.vercel.app`, webside `https://www.talewalkhabits.app`. Login til prøve: **demo / demo** (Log ind nederst).
-- **TestFlight (intern):** build 8 (Google-knappen) er i TestFlight. **Build 9** er startet 16. dec. med vane-ark med kun navn, uden "Ideas from AI", og "Fortæl om din dag" med ekstra XP (PR 5 og 6). Følg den her: https://expo.dev/accounts/kristianmeier/projects/talewalk/workflows/01a280fc-e4e2-71eb-847c-d4d87ba76dd0
-- **Nøgler:** Apple, Google og Resend ligger i `.env` og på Vercel. Serveren melder Apple og Google slået til.
+- **TestFlight (intern):** build 9 (vane-ark med kun navn, "Fortæl om din dag") er i TestFlight. **Build 10** er startet 17. dec. uden Google-login (PR 8). Følg den her: https://expo.dev/accounts/kristianmeier/projects/talewalk/workflows/01a2811f-7228-7601-8b31-2fd015c9fd47
+- **Nøgler:** Apple, Claude og Resend ligger i `.env` og på Vercel. Claude-nøglen på Vercel blev skiftet 17. dec.; stemmen er prøvet på serveren og virker. Google-login er fjernet (`docs/decisions/no-google.md`); GOOGLE_*-værdierne på Vercel bruges ikke længere og kan slettes.
 - **Testet automatisk:** regler, tekster, server og app (CI grøn på hver PR). AI-evals: 0,35 af 5 USD brugt; ekstra ting 16 af 16 bestået; én kendt fejl ("Please mark reading as done" krydses forkert af).
 - **Prøvet på din telefon:** start, demo-login, optagelse og upload (build 3). Stemmen fandt ingen vaner i build 3; det er rettet i build 4, men ikke set på telefonen.
-- **Ikke prøvet nogen steder:** Apple- og Google-login i appen, mail med kode ("Glemt kodeord?"), widget på skærmen, påmindelser, VoiceOver, dansk tale. Det nye i build 8 og 9 (Google-knappen, vane-arket, "Fortæl om din dag") er ikke set i simulator eller på telefon; den rigtige AI-model er målt på ekstra ting i evals, men ikke på telefonen.
+- **Ikke prøvet nogen steder:** mail med kode ("Glemt kodeord?"), widget på skærmen, påmindelser, VoiceOver, dansk tale. Det nye i build 9 og 10 (vane-arket, "Fortæl om din dag", uden Google) er ikke set i simulator eller på telefon; den rigtige AI-model er målt på ekstra ting i evals, men ikke på telefonen.
 - **Simulator-testen** (GitHub macOS) er ikke kørt siden 30. nov., da gratisminutterne slap op. Aktivér ikke betaling.
 - **Ikke i App Store.** Ingen eksterne testere endnu.
 
 Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den er ikke med i git).
 
-## 0. Claude-nøglen
+## 0. Lav en ny Claude-nøgle, når du har tid
 
-Serveren og databasen har "Fortæl om din dag" (migration kørt og prøvet med demo-login 16. dec.).
+Nøglen blev skrevet i chatten 17. dec. Lav en ny på platform.claude.com → API Keys, slet den gamle, og bed Claude lægge den i `.env` og på Vercel (skriv den ikke i chatten: læg den selv i `.env`, så klarer Claude Vercel).
 
-- **Ny Claude-nøgle i `.env`** (16. dec.): virker, og AI-testene er kørt med den (alle bestået undtagen den kendte "Please mark reading as done"; 0,35 af 5 USD brugt i alt). **Nøglen på Vercel (Production) er ikke tjekket**, for Claude kan ikke læse den. Virker den ikke, skriver AI'en ingen kapitler (skabeloner i stedet), og stemmen giver en fejl.
-- Nøglen blev skrevet i chatten. Lav gerne en ny senere, og læg den selv i `.env`.
+## 1. NU: prøv build 10 på telefonen (ca. 20 min.)
 
-## 1. NU: prøv build 9 på telefonen (ca. 20 min.)
+Når build 10 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:
 
-Når build 9 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:
-
-- **H. Apple-login:** log ud → Fortsæt med Apple.
-- **I. Google-login:** log ud → Fortsæt med Google. Se, at knappen har Googles farvede "G".
-- **J. Glemt kodeord:** opret en email-konto med din Gmail, log ud, tryk "Glemt kodeord?". Koden skal komme på mail (tjek spam), og det nye kodeord skal virke.
+- **H. Apple-login:** log ud → Fortsæt med Apple. Der må ikke være nogen Google-knap.
+- **I. Fortæl om din dag:** sig fx "jeg vandede planterne og ryddede garagen". Vanen skal foreslås, og "Ryddede garagen" skal give +5 XP efter "Bekræft".
+- **J. Glemt kodeord:** din Gmail hører til din Apple-konto, så den får ingen kode (Apple-konti har intet kodeord). Opret en email-konto med en anden adresse, fx din Gmail med `+test` før @, log ud, og tryk "Glemt kodeord?". Koden skal komme på mail (tjek spam), og det nye kodeord skal virke.
 
 Skriv bogstavet og hvad du så, når noget ikke virker. Et skærmbillede er nok.
 

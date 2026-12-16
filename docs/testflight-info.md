@@ -92,9 +92,9 @@ Tryk derefter på fluebenet øverst til højre.
 
 Det er fint at gemme oplysningerne nu. Men inviter ikke eksterne testere (det udløser Apples Beta App Review), før disse er i orden:
 
-- [ ] Build 9 eller nyere er valgt, og "Fortæl om din dag" virker på din telefon (vaner krydses af, ekstra ting giver +5 XP efter "Bekræft").
-- [ ] Claude-nøglen på Vercel virker. Ellers giver stemmen en fejl.
-- [ ] Resend virker. Ellers sender "Forgot password?" ingen mail, og det er en blindgyde.
+- [ ] Build 10 eller nyere er valgt (uden Google-knap), og "Fortæl om din dag" virker på din telefon (vaner krydses af, ekstra ting giver +5 XP efter "Bekræft").
+- [x] Claude-nøglen på Vercel virker (skiftet og prøvet 17. dec.).
+- [ ] "Forgot password?" giver en mail på telefonen (punkt J i KRISTIAN-TODO). Resend-nøglen er skiftet 17. dec., men en rigtig mail er ikke set.
 - [x] Demo-vanerne er neutrale (læs ti sider, vand planterne, skriv tre linjer).
 - [ ] De ti punkter i SPEC afsnit 0 er prøvet på telefonen.
 
