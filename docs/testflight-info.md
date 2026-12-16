@@ -1,6 +1,6 @@
 # TestFlight: Add Test Information
 
-Sprog øverst: **English (U.S.)**. Kopiér hver boks til feltet med samme navn.
+Sprog øverst: **English (U.S.)**. Kopiér hver boks til feltet med samme navn. Slet mellemrum og linjeskift før og efter teksten, ellers giver Apple en "Validation Error" uden at sige hvor.
 
 ## Beta App Information
 
