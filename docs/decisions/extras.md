@@ -28,3 +28,11 @@ extras; nothing that is already stored changes.
   in Danish, so the app's language is now sent ("Language for extras"); one case was ambiguous ("i går" could belong
   to both deeds) and was rewritten. Second run: all passed. The older voice sets did not get worse. Production database needs migration 0003 before the server is
   deployed with this code.
+
+## Removed again (17 Dec 2026)
+
+Tried on the phone (build 10): the habit was checked off, but nothing Kristian did gave extra XP. Too much is
+filtered out (exercise, food, sleep, routines) for the feature to feel like it works, and it cost a table, privacy
+text and review explanation. Kristian: "Ja, fjern dem". The button keeps the name "Tell about your day"; the voice
+only checks off habits. Migration 0004 drops the `extras` table and restores `move_guest` without it. The server
+answers 404 to builds 9 and 10 if they try to save an extra.

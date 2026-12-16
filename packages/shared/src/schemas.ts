@@ -113,19 +113,6 @@ export const CheckinInput = z.object({
 export type CheckinInput = z.infer<typeof CheckinInput>;
 
 export const Checkin = z.object({ id: z.string(), habitId: z.string(), localDate: date });
-
-/** Something done besides the habits, confirmed by the user. The rules engine gives its XP. */
-export const EXTRA_LABEL_MAX = 40;
-export const ExtraInput = z.object({
-  /** Sent by the app, so the same request twice saves one extra. */
-  id: z.optional(z.uuid()),
-  label: required(EXTRA_LABEL_MAX),
-  localDate: date,
-  checkedAt: z.iso.datetime(),
-});
-export type ExtraInput = z.infer<typeof ExtraInput>;
-export const Extra = z.object({ id: z.string(), label: z.string(), localDate: date });
-export type Extra = z.infer<typeof Extra>;
 const PlanItemSchema = z.object({ id: z.string(), perWeek: z.optional(z.number()) });
 
 export const GameResponse = z.object({
@@ -143,15 +130,7 @@ export const GameResponse = z.object({
   badges: z.array(z.object({ key: z.string(), earnedOn: date })),
   habits: z.array(Habit),
   /** Today's and yesterday's plans and check-ins. */
-  days: z.array(
-    z.object({
-      date,
-      plan: z.array(PlanItemSchema),
-      checkins: z.array(Checkin),
-      /** Optional: servers before 16 Dec 2026 do not send it. */
-      extras: z.optional(z.array(Extra)),
-    }),
-  ),
+  days: z.array(z.object({ date, plan: z.array(PlanItemSchema), checkins: z.array(Checkin) })),
   /** The season so far, for the heatmap: 0 = none, 1 = some, 2 = all. */
   heatmap: z.array(z.object({ date, level: z.number() })),
   newBadges: z.array(z.string()),
@@ -189,8 +168,6 @@ export type IdeasResponse = z.infer<typeof IdeasResponse>;
 export const VoiceResponse = z.object({
   transcript: z.string(),
   suggestions: z.array(z.object({ habitId: z.string(), localDate: date })),
-  /** Things done besides the habits; nothing is saved before the user confirms. */
-  extras: z.optional(z.array(z.object({ label: z.string(), localDate: date }))),
 });
 export type VoiceResponse = z.infer<typeof VoiceResponse>;
 
@@ -217,8 +194,6 @@ export const ERROR_CODES = [
   'CONSENT_REQUIRED',
   'RATE_LIMITED',
   'HABIT_LIMIT',
-  'EXTRA_LIMIT',
-  'EXTRA_NOT_ALLOWED',
   'NOT_PLANNED',
   'WRONG_DAY',
   'CHOOSE_JOURNEY',

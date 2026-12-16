@@ -178,11 +178,10 @@ export async function voiceCheckin(
     }
     if (!list.length) {
       await finish(c, requestId, started, 'no_habits', undefined, seconds);
-      return { transcript: heard.text, suggestions: [], extras: [] };
+      return { transcript: heard.text, suggestions: [] };
     }
     const { output, usage } = await c.ai.voice({
       transcript: heard.text,
-      locale,
       habits: list.map(({ ref, name, days }) => ({ ref, name, days })),
     });
     await finish(c, requestId, started, 'ok', usage, seconds);
@@ -191,10 +190,7 @@ export async function voiceCheckin(
       const h = list.find((x) => x.ref === d.habit && x.days.includes(d.day));
       return h ? [{ habitId: h.id, localDate: d.day === 'today' ? today : yesterday }] : [];
     });
-    const day = (d: 'today' | 'yesterday') => (d === 'today' ? today : yesterday);
-    // Nothing is saved here: the user confirms, and POST /api/extras saves.
-    const extras = output.extras.map((x) => ({ label: x.what, localDate: day(x.day) }));
-    return { transcript: heard.text, suggestions, extras };
+    return { transcript: heard.text, suggestions };
   } catch (err) {
     if (err instanceof HttpError) throw err;
     if (err instanceof ScribeError) {

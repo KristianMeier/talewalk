@@ -5,9 +5,7 @@ import {
   computeGame,
   CURRENT_RULES,
   dateRange,
-  type ExtraInput,
   type GameResponse,
-  extraAllowed,
   type GameState,
   type HabitInput,
   type Habit,
@@ -122,7 +120,6 @@ export type Loaded = {
   history: History;
   plans: { date: string; items: PlanItem[] }[];
   checkins: { id: string; habitId: string; date: string }[];
-  extras: { id: string; label: string; date: string }[];
 };
 
 /** Recomputes everything from the stored history and stores the derived rows. */
@@ -132,7 +129,7 @@ export async function refreshGame(
   timeZone: string,
   today: string,
 ): Promise<Loaded & { newBadges: BadgeKey[] }> {
-  const [planRows, checkinRows, seasonRows, badgeRows, extraRows] = await Promise.all([
+  const [planRows, checkinRows, seasonRows, badgeRows] = await Promise.all([
     db
       .select()
       .from(t.dayPlans)
@@ -144,7 +141,6 @@ export async function refreshGame(
       .where(and(eq(t.checkins.userId, userId), isNull(t.checkins.undoneAt))),
     db.select().from(t.seasons).where(eq(t.seasons.userId, userId)),
     db.select().from(t.badges).where(eq(t.badges.userId, userId)),
-    db.select().from(t.extras).where(eq(t.extras.userId, userId)).orderBy(asc(t.extras.checkedAt)),
   ]);
   const plans = planRows.map((p) => ({ date: p.localDate, items: p.habitIds }));
   const history: History = {
@@ -157,7 +153,6 @@ export async function refreshGame(
         ? { hour: localHourOf(c.checkedAt, timeZone) }
         : {}),
     })),
-    extras: extraRows.map((x) => ({ date: x.localDate })),
   };
   const versions = new Map(seasonRows.map((s) => [s.seasonNumber, s.rulesVersion]));
   const state = computeGame(history, today, (n) => rulesFor(versions.get(n) ?? CURRENT_RULES));
@@ -231,7 +226,6 @@ export async function refreshGame(
     history,
     plans,
     checkins: checkinRows.map((c) => ({ id: c.id, habitId: c.habitId, date: c.localDate })),
-    extras: extraRows.map((x) => ({ id: x.id, label: x.label, date: x.localDate })),
     newBadges: earned.map(([k]) => k).filter((k) => !had.has(k)),
   };
 }
@@ -251,9 +245,6 @@ export async function loadGame(db: AppDb, userId: string, now = new Date()): Pro
     checkins: game.checkins
       .filter((c) => c.date === date)
       .map((c) => ({ id: c.id, habitId: c.habitId, localDate: c.date })),
-    extras: game.extras
-      .filter((x) => x.date === date)
-      .map((x) => ({ id: x.id, label: x.label, localDate: x.date })),
   });
   const start = state.seasonStartedOn ?? today;
   const heatmap = dateRange(start, today).map((date) => {
@@ -395,64 +386,5 @@ export async function undoCheckIn(
       ),
     )
     .returning({ id: t.checkins.id });
-  if (!row) throw new HttpError(404, 'NOT_FOUND');
-}
-
-// --- Extra activities --------------------------------------------------------------------------
-
-/**
- * Something done besides the habits, after the user confirmed it. Today or yesterday only, and at
- * most maxExtrasPerDay a day; the rules engine decides the XP.
- */
-export async function addExtra(
-  db: AppDb,
-  userId: string,
-  input: ExtraInput,
-  now = new Date(),
-): Promise<void> {
-  const timeZone = await timezoneOf(db, userId);
-  const checkedAt = new Date(input.checkedAt);
-  if (checkinProblem(input.localDate, checkedAt, timeZone, now)) {
-    throw new HttpError(422, 'WRONG_DAY');
-  }
-  // The same line of defence as the voice answer: nothing about health or worse earns points.
-  if (!extraAllowed(input.label)) throw new HttpError(422, 'EXTRA_NOT_ALLOWED');
-  const max = rulesFor(undefined).maxExtrasPerDay;
-  // Counted in the same statement, so two taps cannot pass the limit one after the other.
-  const res = await db.execute(sql`
-    insert into extras (id, user_id, local_date, label, checked_at)
-    select coalesce(${input.id ?? null}::uuid, gen_random_uuid()), ${userId}::text, ${input.localDate}::date,
-      ${input.label}::text, ${checkedAt.toISOString()}::timestamptz
-    where (select count(*) from extras where user_id = ${userId} and local_date = ${input.localDate}::date) < ${max}::int
-    on conflict (id) do nothing
-    returning id`);
-  if (rowsOf<{ id: string }>(res)[0]) return;
-  if (input.id) {
-    const [again] = await db
-      .select({ id: t.extras.id })
-      .from(t.extras)
-      .where(and(eq(t.extras.id, input.id), eq(t.extras.userId, userId)));
-    if (again) return;
-  }
-  throw new HttpError(409, 'EXTRA_LIMIT');
-}
-
-export async function removeExtra(
-  db: AppDb,
-  userId: string,
-  id: string,
-  now = new Date(),
-): Promise<void> {
-  const today = localDateOf(now, await timezoneOf(db, userId));
-  const [row] = await db
-    .delete(t.extras)
-    .where(
-      and(
-        eq(t.extras.id, id),
-        eq(t.extras.userId, userId),
-        inArray(t.extras.localDate, [today, addDays(today, -1)]),
-      ),
-    )
-    .returning({ id: t.extras.id });
   if (!row) throw new HttpError(404, 'NOT_FOUND');
 }

@@ -21,19 +21,8 @@ import { errorText, useApp } from '@/state/app';
 import { C, S } from '@/theme';
 
 export default function Today() {
-  const {
-    game,
-    profile,
-    t,
-    locale,
-    offline,
-    rejected,
-    dismissRejected,
-    checkIn,
-    undo,
-    removeExtra,
-    refresh,
-  } = useApp();
+  const { game, profile, t, locale, offline, rejected, dismissRejected, checkIn, undo, refresh } =
+    useApp();
   const [refreshing, setRefreshing] = useState(false);
   const [showYesterday, setShowYesterday] = useState(false);
   const voice = useVoice();
@@ -60,19 +49,6 @@ export default function Today() {
     haptic.light();
     checkIn(id, date);
   };
-  const extrasToday = day?.extras ?? [];
-  const takeBackExtra = (id: string, label: string) =>
-    Alert.alert(label, t.today.extraUndoText, [
-      { text: t.common.cancel, style: 'cancel' },
-      {
-        text: t.today.undo,
-        style: 'destructive',
-        onPress: () => {
-          haptic.selection();
-          removeExtra(id).catch((err: unknown) => Alert.alert(errorText(err, t)));
-        },
-      },
-    ]);
   const takeBack = (id: string, date: string) => {
     haptic.selection();
     undo(id, date).catch((err: unknown) =>
@@ -205,27 +181,8 @@ export default function Today() {
           </T>
         </Card>
       ) : null}
-      {extrasToday.length && !talking ? (
-        <Group title={t.today.extras}>
-          {extrasToday.map((x, n) => (
-            <Row
-              key={x.id}
-              label={x.label}
-              icon="sparkles"
-              value={t.voice.extraXp}
-              onPress={() => takeBackExtra(x.id, x.label)}
-              last={n === extrasToday.length - 1}
-            />
-          ))}
-        </Group>
-      ) : null}
       {list.length && !talking ? (
-        <View style={{ gap: S.xs }}>
-          <Button label={t.today.voice} icon="mic.fill" onPress={startVoice} testID="voice" />
-          <T v="small" muted style={{ textAlign: 'center' }}>
-            {t.today.voiceText}
-          </T>
-        </View>
+        <Button label={t.today.voice} icon="mic.fill" onPress={startVoice} testID="voice" />
       ) : null}
       {talking ? null : game.habits.length < MAX_ACTIVE_HABITS ? (
         <Button

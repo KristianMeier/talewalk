@@ -1,5 +1,5 @@
 {
   "ios": {
-    "NSMicrophoneUsageDescription": "Talewalk bruger mikrofonen, når du trykker for at fortælle om din dag. Optagelsen sendes til ElevenLabs for at blive til tekst og gemmes ikke af Talewalk."
+    "NSMicrophoneUsageDescription": "Talewalk bruger mikrofonen, når du trykker for at sige, hvilke vaner du har gjort. Optagelsen sendes til ElevenLabs for at blive til tekst og gemmes ikke af Talewalk."
   }
 }
