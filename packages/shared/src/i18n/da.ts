@@ -26,7 +26,6 @@ export const da: Texts = {
     tagline: 'Dine vaner skriver historien',
     guest: 'Kom i gang uden konto',
     apple: 'Fortsæt med Apple',
-    google: 'Fortsæt med Google',
     email: 'Fortsæt med email',
     privacy: 'Privatlivspolitik',
     mapLabel: 'En sti langs kysten mod et fyrtårn',
@@ -45,14 +44,15 @@ export const da: Texts = {
     name: 'Navn',
     forgot: 'Glemt kodeord?',
     forgotText:
-      'Skriv din email. Hører den til en konto, sender vi en 6-cifret kode, der virker i 5 minutter.',
+      'Skriv din email. Hører den til en konto med kodeord, sender vi en 6-cifret kode, der virker i 5 minutter. Med Apple bruger du Apple-knappen i stedet.',
     sendCode: 'Send kode',
     code: 'Kode',
     newPassword: 'Nyt kodeord',
     reset: 'Vælg nyt kodeord',
     resetDone: 'Dit kodeord er ændret. Log ind med det nye.',
     wrong: 'Emailen eller kodeordet er ikke rigtigt.',
-    exists: 'Der findes allerede en konto med den email. Log ind på samme måde som første gang.',
+    exists:
+      'Der findes allerede en konto med den email. Log ind på samme måde som første gang, fx med Apple.',
     badCode: 'Koden er forkert eller for gammel. Bed om en ny.',
     badEmail: 'Tjek emailadressen.',
     shortPassword: 'Kodeordet skal have mindst 10 tegn.',
@@ -440,7 +440,7 @@ export const da: Texts = {
       ],
       [
         'Hvad der gemmes',
-        'Dine vaner, afkrydsninger, ekstra ting, du har bekræftet, følgesvend, spiltilstand, kapitler og indstillinger. Opretter du en konto: din email og dit navn (fra dig, Apple eller Google; Apple kan give en privat relay-adresse) og for email-konti et omregnet kodeord. Logger du ind med Apple, gemmes et krypteret token, som kun bruges til at annullere login, når du sletter kontoen. Gæster har hverken email eller navn. For AI-kald gemmes kun tal, fx tid og længde, aldrig indholdet. For gæster tæller en omregnet form af IP-adressen AI-kald, og den fjernes efter to dage.',
+        'Dine vaner, afkrydsninger, ekstra ting, du har bekræftet, følgesvend, spiltilstand, kapitler og indstillinger. Opretter du en konto: din email og dit navn (fra dig eller Apple; Apple kan give en privat relay-adresse) og for email-konti et omregnet kodeord. Logger du ind med Apple, gemmes et krypteret token, som kun bruges til at annullere login, når du sletter kontoen. Gæster har hverken email eller navn. For AI-kald gemmes kun tal, fx tid og længde, aldrig indholdet. For gæster tæller en omregnet form af IP-adressen AI-kald, og den fjernes efter to dage.',
       ],
       [
         'Hvorfor',
@@ -456,7 +456,7 @@ export const da: Texts = {
       ],
       [
         'Hvem der hjælper os',
-        'Vercel (server, Frankfurt), Neon (database, Frankfurt), Resend (kun mailen med en kode til nyt kodeord), Anthropic og ElevenLabs (kun med dit samtykke), Apple og Google (kun hvis du logger ind med dem). Nogle er amerikanske virksomheder; overførsler bygger på EU–US Data Privacy Framework eller EU’s standardkontrakter.',
+        'Vercel (server, Frankfurt), Neon (database, Frankfurt), Resend (kun mailen med en kode til nyt kodeord), Anthropic og ElevenLabs (kun med dit samtykke), Apple (kun hvis du logger ind med Apple). Nogle er amerikanske virksomheder; overførsler bygger på EU–US Data Privacy Framework eller EU’s standardkontrakter.',
       ],
       [
         'Hvor længe',

@@ -34,7 +34,7 @@ export type AuthOptions = {
   limits?: boolean;
 };
 
-/** The user may have an email account (not only Apple/Google, and not a guest). */
+/** The user may have an email account (not only Apple, and not a guest). */
 async function emailUser(db: AppDb, email: string) {
   const [row] = await db
     .select({ id: schema.users.id, locale: schema.users.locale })
@@ -138,7 +138,7 @@ export function createAuth(db: AppDb, options: AuthOptions) {
           case '/email-otp/reset-password':
             await limit('newpass-ip', ip, 3600, 20);
             await limit('newpass-email', email, 3600, 10);
-            // Apple/Google users must not get a password this way.
+            // Apple users must not get a password this way.
             if (!(await emailUser(db, email))) {
               throw new APIError('BAD_REQUEST', { code: 'INVALID_OTP', message: '' });
             }

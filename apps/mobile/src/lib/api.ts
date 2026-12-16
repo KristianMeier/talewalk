@@ -121,7 +121,7 @@ export function createApi(deps: Deps) {
       request('POST', '/auth/sign-up/email', { ...b, ageConfirmed: true }, { capture }),
     signIn: (b: { email: string; password: string }, capture?: Capture) =>
       request('POST', '/auth/sign-in/email', b, { capture }),
-    signInSocial: (provider: 'apple' | 'google', t: SocialToken, capture?: Capture) =>
+    signInSocial: (provider: 'apple', t: SocialToken, capture?: Capture) =>
       request(
         'POST',
         '/auth/sign-in/social',

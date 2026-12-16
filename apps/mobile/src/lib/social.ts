@@ -1,11 +1,7 @@
 import type { SocialToken } from './api';
 
-const GOOGLE_WEB = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '').trim();
-const GOOGLE_IOS = (process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '').trim();
-
-/** Off until Kristian has made the keys: the buttons are then not shown at all. */
+/** Off until Kristian has made the keys: the button is then not shown at all. */
 export const APPLE_ENABLED = process.env.EXPO_PUBLIC_APPLE_SIGN_IN === 'true';
-export const GOOGLE_ENABLED = APPLE_ENABLED && GOOGLE_WEB !== '' && GOOGLE_IOS !== '';
 
 /** null = the user closed the sheet. Modules are loaded on use only. */
 export async function appleToken(): Promise<SocialToken | null> {
@@ -29,14 +25,4 @@ export async function appleToken(): Promise<SocialToken | null> {
     if ((err as { code?: string }).code === 'ERR_REQUEST_CANCELED') return null;
     throw err;
   }
-}
-
-export async function googleToken(): Promise<SocialToken | null> {
-  const { GoogleSignin, isSuccessResponse } =
-    require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin');
-  GoogleSignin.configure({ webClientId: GOOGLE_WEB, iosClientId: GOOGLE_IOS });
-  const res = await GoogleSignin.signIn();
-  if (!isSuccessResponse(res)) return null;
-  if (!res.data.idToken) throw new Error('no token');
-  return { token: res.data.idToken };
 }

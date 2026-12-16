@@ -53,7 +53,7 @@ export const copy = {
       ],
       [
         'I forgot my password',
-        'Choose “Continue with email”, then “Sign in” and “Forgot password?”. You get a code by email. With Apple or Google you sign in with their button.',
+        'Choose “Continue with email”, then “Sign in” and “Forgot password?”. You get a code by email. With Apple you sign in with its button.',
       ],
       [
         'A chapter is wrong or unpleasant',
@@ -110,7 +110,7 @@ export const copy = {
       ],
       [
         'Jeg har glemt mit kodeord',
-        'Vælg “Fortsæt med email”, så “Log ind” og “Glemt kodeord?”. Du får en kode på mail. Med Apple eller Google logger du ind med deres knap.',
+        'Vælg “Fortsæt med email”, så “Log ind” og “Glemt kodeord?”. Du får en kode på mail. Med Apple logger du ind med Apple-knappen.',
       ],
       [
         'Et kapitel er forkert eller ubehageligt',

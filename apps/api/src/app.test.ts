@@ -256,7 +256,7 @@ describe('email login', () => {
     expect([a.status, a.body]).toEqual([b.status, b.body]);
     await db
       .update(t.accounts)
-      .set({ providerId: 'google' })
+      .set({ providerId: 'apple' })
       .where(eq(t.accounts.userId, res.body.user.id));
     mails.length = 0;
     await post('/email-otp/request-password-reset', { email }).expect(200);
@@ -294,13 +294,11 @@ describe('email login', () => {
   });
 });
 
-describe('Apple and Google', () => {
-  it('are off without keys', () => {
+describe('Apple', () => {
+  it('is off without keys, and Google is never on', () => {
     expect(socialFromEnv({})).toEqual({});
     expect(appleTokensFromEnv({})).toBeNull();
-    expect(
-      Object.keys(socialFromEnv({ GOOGLE_CLIENT_ID: 'a', GOOGLE_CLIENT_SECRET: 'b' })),
-    ).toEqual(['google']);
+    expect(socialFromEnv({ GOOGLE_CLIENT_ID: 'a', GOOGLE_CLIENT_SECRET: 'b' })).toEqual({});
   });
   it('users without 16+ confirmation get 403 everywhere but export and delete', async () => {
     const { agent, res } = await signUp(app);

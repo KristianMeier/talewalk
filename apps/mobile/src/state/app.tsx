@@ -187,7 +187,7 @@ function useAppState() {
     setToday(date);
     try {
       let p = await api.profile();
-      // Apple and Google accounts did not pass our form. The start screen says who Talewalk is for,
+      // Apple accounts did not pass our form. The start screen says who Talewalk is for,
       // and everyone signing in passed it, so the server is told here instead of asking again.
       if (!p.user.ageConfirmed) {
         await api.confirmAge();
@@ -386,7 +386,7 @@ function useAppState() {
       const to = account.current;
       if (!guest || !to) return 'done';
       try {
-        // This person has confirmed 16+ as a guest; a new Apple/Google account has not yet.
+        // This person has confirmed 16+ as a guest; a new Apple account has not yet.
         await api.confirmAge(to);
         await pendingStore.set(to);
         await api.upgrade(to, guest, keep);
@@ -486,7 +486,7 @@ function useAppState() {
     deleteEverything,
     startGuest: useCallback(() => authenticate(() => api.guest()), [api, authenticate]),
     social: useCallback(
-      (provider: 'apple' | 'google', token: SocialToken, upgrade: boolean) =>
+      (provider: 'apple', token: SocialToken, upgrade: boolean) =>
         authenticate((capture) => api.signInSocial(provider, token, capture), {
           upgrade,
           ...(token.code ? { code: token.code } : {}),
