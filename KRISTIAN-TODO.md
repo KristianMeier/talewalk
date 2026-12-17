@@ -9,7 +9,7 @@
 - **Prøvet på din telefon:** start, demo-login, optagelse og upload (build 3). Stemmen fandt ingen vaner i build 3; det er rettet i build 4, men ikke set på telefonen.
 - **Ikke prøvet nogen steder:** widget på skærmen, påmindelser, VoiceOver, dansk tale. Vane-arket med kun navn og build 11 er ikke set i simulator eller på telefon.
 - **Simulator-testen** (GitHub macOS) er ikke kørt siden 30. nov., da gratisminutterne slap op. Aktivér ikke betaling.
-- **Ikke i App Store.** Ingen eksterne testere endnu.
+- **Ikke i App Store.** **Beta App Review:** build 11 er sendt 17. dec. kl. 01.06 til den eksterne gruppe "Testers" (5 testere). Venter på Apple.
 
 Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den er ikke med i git).
 
