@@ -2,7 +2,6 @@ import type { Habit } from '@talewalk/shared';
 import { CHARACTER_COLORS } from '@talewalk/game-art';
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -15,7 +14,10 @@ import { Icon, T } from '@/components/ui';
 import { useApp } from '@/state/app';
 import { C, S } from '@/theme';
 
-/** One habit on Today: tap to check off, swipe for Undo and Edit (also as VoiceOver actions). */
+/**
+ * One habit on Today: the circle checks off (and takes back), the rest of the row opens Edit.
+ * Two separate targets, so editing can never check off (docs/decisions/habit-row.md).
+ */
 export function HabitRow(p: {
   habit: Habit;
   done: boolean;
@@ -29,7 +31,6 @@ export function HabitRow(p: {
   const reduce = useReducedMotion();
   const scale = useSharedValue(1);
   const was = useRef(p.done);
-  const swipe = useRef<SwipeableMethods>(null);
   useEffect(() => {
     if (p.done && !was.current && !reduce) {
       scale.value = withSequence(withTiming(1.3, { duration: 120 }), withSpring(1));
@@ -38,49 +39,14 @@ export function HabitRow(p: {
   }, [p.done, reduce, scale]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const color = CHARACTER_COLORS[p.habit.color];
-  const action = (label: string, icon: string, run: () => void) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={() => {
-        swipe.current?.close();
-        run();
-      }}
-      style={st.action}
-    >
-      <Icon name={icon} />
-      <T v="small">{label}</T>
-    </Pressable>
-  );
   return (
-    <Swipeable
-      ref={swipe}
-      friction={2}
-      overshootRight={false}
-      containerStyle={st.container}
-      renderRightActions={() => (
-        <View style={{ flexDirection: 'row' }}>
-          {p.done ? action(t.today.undo, 'arrow.uturn.backward', p.onUndo) : null}
-          {action(t.today.edit, 'pencil', p.onEdit)}
-        </View>
-      )}
-    >
+    <View style={[st.row, p.review?.on && { backgroundColor: C.warm }]}>
       <Pressable
-        testID={`habit-${p.habit.name}`}
-        accessibilityRole="checkbox"
-        accessibilityLabel={p.habit.name}
-        accessibilityHint={p.review?.on ? t.voice.suggested : undefined}
-        accessibilityState={{ checked: p.review ? p.review.on : p.done }}
-        accessibilityActions={[
-          { name: 'edit', label: t.today.edit },
-          ...(p.done ? [{ name: 'undo', label: t.today.undo }] : []),
-        ]}
-        onAccessibilityAction={(e) =>
-          e.nativeEvent.actionName === 'undo' ? p.onUndo() : p.onEdit()
-        }
-        onLongPress={p.onEdit}
-        onPress={p.review ? p.review.toggle : p.done ? p.onUndo : p.onCheck}
-        style={[st.row, p.review?.on && { backgroundColor: C.warm }]}
+        testID={`edit-${p.habit.name}`}
+        accessibilityRole="button"
+        accessibilityLabel={p.review ? p.habit.name : `${t.today.edit}: ${p.habit.name}`}
+        onPress={p.review ? p.review.toggle : p.onEdit}
+        style={({ pressed }) => [st.main, pressed && { opacity: 0.6 }]}
       >
         <View style={[st.icon, { backgroundColor: color }]}>
           <Icon name={p.habit.icon} size={20} color="#ffffff" />
@@ -93,34 +59,44 @@ export function HabitRow(p: {
             </T>
           ) : null}
         </View>
+        {p.review ? null : <Icon name="pencil" size={16} color={C.muted} />}
+      </Pressable>
+      <Pressable
+        testID={`habit-${p.habit.name}`}
+        accessibilityRole="checkbox"
+        accessibilityLabel={p.habit.name}
+        accessibilityHint={p.review?.on ? t.voice.suggested : undefined}
+        accessibilityState={{ checked: p.review ? p.review.on : p.done }}
+        onPress={p.review ? p.review.toggle : p.done ? p.onUndo : p.onCheck}
+        style={st.check}
+      >
         <Animated.View style={pop}>
           <Icon
             name={p.done ? 'checkmark.circle.fill' : p.review?.on ? 'checkmark.circle' : 'circle'}
-            size={30}
+            size={34}
             color={p.done || p.review?.on ? C.brand : C.muted}
           />
         </Animated.View>
       </Pressable>
-    </Swipeable>
+    </View>
   );
 }
 
 const st = StyleSheet.create({
-  container: { borderRadius: 18, overflow: 'hidden', backgroundColor: C.card },
   row: {
     minHeight: 68,
+    flexDirection: 'row',
+    borderRadius: 18,
+    overflow: 'hidden',
+    backgroundColor: C.card,
+  },
+  main: {
+    flex: 1,
     padding: S.m,
     flexDirection: 'row',
     alignItems: 'center',
     gap: S.m,
-    backgroundColor: C.card,
   },
+  check: { width: 72, alignItems: 'center', justifyContent: 'center' },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  action: {
-    minWidth: 76,
-    padding: S.s,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: C.fill,
-  },
 });

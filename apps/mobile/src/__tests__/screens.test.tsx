@@ -90,6 +90,17 @@ test('Today: a tap checks off, a tap on a done habit takes it back', async () =>
   expect(app.undo).toHaveBeenCalledWith('b', today);
 });
 
+test('Today: the name opens Edit and never checks off or takes back', async () => {
+  const { app, done } = show(<Today />, { game: game(['b']) });
+  await done;
+  await fireEvent.press(screen.getByTestId('edit-Read'));
+  expect(router.push).toHaveBeenLastCalledWith('/habit?id=a');
+  await fireEvent.press(screen.getByTestId('edit-Tidy'));
+  expect(router.push).toHaveBeenLastCalledWith('/habit?id=b');
+  expect(app.checkIn).not.toHaveBeenCalled();
+  expect(app.undo).not.toHaveBeenCalled();
+});
+
 test('Today: the comeback quest and the kind restart line', async () => {
   await show(<Today />, { game: game([], { streak: 0, comebackPending: true }) }).done;
   expect(screen.getByText(t.today.comebackTitle)).toBeTruthy();
@@ -179,7 +190,8 @@ test('Voice: marks the habits on Today, and checks nothing off before the confir
 test('Voice: when nothing was found, a habit can still be ticked by hand', async () => {
   const app = await speak(found());
   await waitFor(() => screen.getByText(t.voice.none));
-  await fireEvent.press(screen.getByTestId('habit-Read'));
+  await fireEvent.press(screen.getByTestId('edit-Read'));
+  expect(router.push).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByTestId('voice-confirm'));
   expect((app.checkIn as jest.Mock).mock.calls).toEqual([['a', today]]);
 });

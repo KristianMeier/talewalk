@@ -123,11 +123,6 @@ jest.mock('react-native-gesture-handler', () => {
     Gesture: new Proxy({}, { get: () => () => chain }),
   };
 });
-jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  return { __esModule: true, default: ({ children }) => React.createElement(View, null, children) };
-});
 jest.mock('@react-native-segmented-control/segmented-control', () => ({
   __esModule: true,
   default: () => null,
