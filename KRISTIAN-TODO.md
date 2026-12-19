@@ -1,13 +1,13 @@
 # KRISTIAN-TODO
 
-## Status (17. dec. 2026)
+## Status (19. dec. 2026)
 
 - **Live:** server `https://talewalk-api.vercel.app`, webside `https://www.talewalkhabits.app`. Login til prøve: **demo / demo** (Log ind nederst).
-- **TestFlight (intern):** build 10 (uden Google) er i TestFlight; Apple-login, stemme-afkrydsning og "Glemt kodeord?" virker på din telefon (17. dec.). **Build 11** er startet 17. dec. uden ekstra point: stemmen krydser kun vaner af (PR 9). Følg den her: https://expo.dev/accounts/kristianmeier/projects/talewalk/workflows/01a28139-fe64-707b-a179-c1e027f23e15
+- **TestFlight (intern):** build 11 er i TestFlight (stemmen krydser kun vaner af). **Build 12** er startet 19. dec.: på "I dag" krydser cirklen af, og resten af rækken åbner "Rediger" (PR 10). Følg den her: https://expo.dev/accounts/kristianmeier/projects/talewalk/workflows/01a29007-b3db-79a6-ac43-b5496eed3639
 - **Nøgler:** Apple, Claude og Resend ligger i `.env` og på Vercel. Claude-nøglen på Vercel blev skiftet 17. dec.; stemmen er prøvet på serveren og virker. Google-login er fjernet (`docs/decisions/no-google.md`); GOOGLE_*-værdierne på Vercel bruges ikke længere og kan slettes.
 - **Testet automatisk:** regler, tekster, server og app (CI grøn på hver PR). AI-evals: 0,35 af 5 USD brugt; én kendt fejl ("Please mark reading as done" krydses forkert af).
 - **Prøvet på din telefon:** start, demo-login, optagelse og upload (build 3). Stemmen fandt ingen vaner i build 3; det er rettet i build 4, men ikke set på telefonen.
-- **Ikke prøvet nogen steder:** widget på skærmen, påmindelser, VoiceOver, dansk tale. Vane-arket med kun navn og build 11 er ikke set i simulator eller på telefon.
+- **Ikke prøvet nogen steder:** widget på skærmen, påmindelser, VoiceOver, dansk tale. Den nye vane-række i build 12 er ikke set i simulator eller på telefon.
 - **Simulator-testen** (GitHub macOS) er ikke kørt siden 30. nov., da gratisminutterne slap op. Aktivér ikke betaling.
 - **Ikke i App Store.** **Beta App Review:** build 11 er sendt 17. dec. kl. 01.06 til den eksterne gruppe "Testers" (5 testere). Venter på Apple.
 
@@ -17,11 +17,12 @@ Skriv aldrig nøgler i chatten. Skriv dem i filen `.env` i Talewalk-mappen (den 
 
 Nøglen blev skrevet i chatten 17. dec. Lav en ny på platform.claude.com → API Keys, slet den gamle, og bed Claude lægge den i `.env` og på Vercel (skriv den ikke i chatten: læg den selv i `.env`, så klarer Claude Vercel).
 
-## 1. NU: prøv build 11 på telefonen (ca. 20 min.)
+## 1. NU: prøv build 12 på telefonen (ca. 20 min.)
 
-Når build 11 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:
+Når build 12 er i TestFlight-appen (Apple sender typisk en notifikation), så installér den og gå punkt A–G i `docs/phone-test.md` igennem. Prøv også:
 
 - **I. Fortæl om din dag:** sig fx "jeg vandede planterne". Vanen skal foreslås og krydses af efter "Bekræft". Der må ikke stå noget om ekstra point.
+- **K. Vane-rækken:** tryk på navnet: "Rediger" åbner, og vanen krydses ikke af. Tryk på cirklen: den krydses af, og et tryk mere fortryder.
 
 Skriv bogstavet og hvad du så, når noget ikke virker. Et skærmbillede er nok.
 
